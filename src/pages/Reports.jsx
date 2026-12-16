@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { fetchAll, unwrap, useAction, useLoad } from '../lib/data'
 import { exportExcel, exportPdf } from '../lib/export'
-import { rupiah, sumByType, tanggal, today, TYPE_LABEL } from '../lib/format'
+import { sumByType, tanggal, today, TYPE_COLOR, TYPE_LABEL } from '../lib/format'
 import { MonthlyChart, toMonthlyData } from '../components/Charts'
 import TransactionList from '../components/TransactionList'
+import Icon from '../components/Icons'
+import Money from '../components/Money'
 import { Alert, Button, Card, Field, Loading, PageHeader, Stat } from '../components/ui'
 
 export default function Reports() {
@@ -34,8 +36,8 @@ export default function Reports() {
   return (
     <>
       <PageHeader title="Laporan">
-        <Button variant="secondary" disabled={!rows.length || action.busy} onClick={() => action.run(() => exportPdf({ rows, totals: total, periode }))}>Unduh PDF</Button>
-        <Button variant="secondary" disabled={!rows.length || action.busy} onClick={() => action.run(() => exportExcel({ rows }))}>Unduh Excel</Button>
+        <Button variant="secondary" disabled={!rows.length || action.busy} onClick={() => action.run(() => exportPdf({ rows, totals: total, periode }))} className="flex items-center gap-1.5"><Icon name="download" className="h-4 w-4" />Unduh PDF</Button>
+        <Button variant="secondary" disabled={!rows.length || action.busy} onClick={() => action.run(() => exportExcel({ rows }))} className="flex items-center gap-1.5"><Icon name="download" className="h-4 w-4" />Unduh Excel</Button>
       </PageHeader>
       <Alert>{error || action.error}</Alert>
 
@@ -52,11 +54,17 @@ export default function Reports() {
         </div>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Pemasukan" value={rupiah(total.pemasukan)} tone="text-emerald-600" />
-        <Stat label="Pengeluaran" value={rupiah(total.pengeluaran)} tone="text-rose-600" />
-        <Stat label="Cicilan" value={rupiah(total.cicilan)} tone="text-indigo-600" />
-        <Stat label="Selisih" value={rupiah(total.pemasukan - total.pengeluaran - total.cicilan)} />
+      <div className="grid gap-3 md:grid-cols-[1.3fr_2fr]">
+        <div className="rounded-2xl bg-ink p-5 text-white">
+          <p className="text-sm text-white/70">Selisih periode ini</p>
+          <p className="mt-1 text-3xl font-extrabold"><Money value={total.pemasukan - total.pengeluaran - total.cicilan} /></p>
+          <p className="mt-2 text-xs text-white/60">{periode}</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Stat label="Pemasukan" value={<Money value={total.pemasukan} />} accent={TYPE_COLOR.pemasukan} />
+          <Stat label="Pengeluaran" value={<Money value={total.pengeluaran} />} accent={TYPE_COLOR.pengeluaran} />
+          <Stat label="Cicilan" value={<Money value={total.cicilan} />} accent={TYPE_COLOR.cicilan} />
+        </div>
       </div>
 
       {data?.monthly.length > 0 && (

@@ -1,9 +1,116 @@
 @import "tailwindcss";
 
+/* Font Plus Jakarta Sans (lisensi OFL, lihat assets/fonts). Disimpan lokal, jadi tidak bergantung CDN. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("./assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Warna diambil dari pecahan rupiah: biru 50 ribu, hijau 20 ribu, merah 100 ribu, ungu 10 ribu */
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #eef5fd;
+  --color-brand-100: #dbe9fb;
+  --color-brand-200: #b7d3f6;
+  --color-brand-300: #86b3ee;
+  --color-brand-500: #2f76d6;
+  --color-brand-600: #1d5fc4;
+  --color-brand-700: #174d9f;
+
+  --color-ink: #0f2742;
+  --color-gold: #f2b84b;
+  --color-paper: #f4f7fa;
+
+  --color-emerald-600: #00805c;
+  --color-rose-600: #b3263e;
+}
+
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply bg-paper text-slate-800 antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2 {
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
 }
 
 .input {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 disabled:bg-slate-100;
+  @apply w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition-[border-color,box-shadow] focus:border-brand-500 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100;
+}
+
+/* ---------- Animasi ----------
+   fill-mode "backwards" supaya setelah selesai tidak ada transform yang tersisa
+   (transform yang tersisa merusak posisi modal). */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes grow {
+  from { transform: scaleX(0); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: var(--length); }
+}
+@keyframes spin-ring {
+  to { transform: rotate(360deg); }
+}
+
+.page-in { animation: rise 0.28s ease-out backwards; }
+
+/* Isi grid muncul satu per satu (sekali saat halaman dibuka) */
+.stagger > * { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.stagger > :nth-child(2) { animation-delay: 0.05s; }
+.stagger > :nth-child(3) { animation-delay: 0.1s; }
+.stagger > :nth-child(4) { animation-delay: 0.15s; }
+.stagger > :nth-child(5) { animation-delay: 0.2s; }
+.stagger > :nth-child(6) { animation-delay: 0.25s; }
+.stagger > :nth-child(7) { animation-delay: 0.3s; }
+.stagger > :nth-child(8) { animation-delay: 0.35s; }
+.stagger > :nth-child(n + 9) { animation-delay: 0.4s; }
+
+/* Kotak yang bisa diklik sedikit terangkat saat disentuh kursor */
+.tile-link { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.tile-link:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -12px rgb(15 39 66 / 0.25); border-color: var(--color-brand-200); }
+
+/* Muncul saat digulir ke layar (halaman depan) */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.reveal.shown { opacity: 1; transform: none; }
+.reveal-bar { transform-origin: left; transform: scaleX(0); transition: transform 1s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.shown .reveal-bar { transform: scaleX(1); }
+
+/* Cahaya lembut yang bergerak di kartu utama */
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-30px, 20px); }
+}
+.glow { animation: drift 12s ease-in-out infinite; }
+.fade-in { animation: fade 0.2s ease-out backwards; }
+.pop-in { animation: pop 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; }
+.grow-x { transform-origin: left; animation: grow 0.8s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.ring-draw { animation: draw 1.1s 0.15s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+.ring-spin { animation: spin-ring 0.9s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal, .reveal-bar { opacity: 1; transform: none; }
 }

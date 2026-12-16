@@ -1,23 +1,23 @@
 import { rupiah, tanggal } from '../lib/format'
-import { Button, Empty, TypeBadge } from './ui'
+import { Button, Empty, TypeIcon } from './ui'
 
 export default function TransactionList({ rows, onEdit, onDelete, emptyText = 'Belum ada transaksi.' }) {
   if (!rows.length) return <Empty>{emptyText}</Empty>
 
   return (
-    <ul className="divide-y divide-slate-100">
+    <ul className="-mx-1 divide-y divide-slate-100">
       {rows.map((t) => (
-        <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
+        <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-1 py-3 transition-colors hover:bg-slate-50">
+          <TypeIcon type={t.type} />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{t.title}</p>
+            <p className="truncate font-semibold text-ink">{t.title}</p>
             <p className="text-xs text-slate-500">
               {tanggal(t.transaction_date)}
               {t.categories?.name && ` · ${t.categories.name}`}
               {t.description && ` · ${t.description}`}
             </p>
           </div>
-          <TypeBadge type={t.type} />
-          <p className={`w-36 text-right font-semibold ${t.type === 'pemasukan' ? 'text-emerald-600' : 'text-rose-600'}`}>
+          <p className={`ml-auto w-36 text-right font-bold ${t.type === 'pemasukan' ? 'text-emerald-600' : 'text-ink'}`}>
             {t.type === 'pemasukan' ? '+' : '-'}
             {rupiah(t.amount)}
           </p>

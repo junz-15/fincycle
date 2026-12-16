@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { TYPE_LABEL } from '../lib/format'
 import { MonthlyChart, toMonthlyData } from '../components/Charts'
 import TransactionForm from '../components/TransactionForm'
 import TransactionList from '../components/TransactionList'
+import Icon from '../components/Icons'
 import { Alert, Button, Card, Field, Loading, Modal, PageHeader } from '../components/ui'
 
 const PAGE_SIZE = 10
@@ -13,6 +15,13 @@ export default function Transactions() {
   const [filter, setFilter] = useState({ type: '', q: '', from: '', to: '' })
   const [page, setPage] = useState(0)
   const [editing, setEditing] = useState(null) // null = tertutup, {} = baru, objek = ubah
+  const [params, setParams] = useSearchParams()
+  useEffect(() => {
+    if (params.get('tambah')) {
+      setEditing({})
+      setParams({}, { replace: true })
+    }
+  }, [params, setParams])
   const action = useAction()
 
   const { data, error, loading, reload } = useLoad(async () => {
@@ -51,7 +60,7 @@ export default function Transactions() {
   return (
     <>
       <PageHeader title="Transaksi">
-        <Button onClick={() => setEditing({})}>+ Tambah</Button>
+        <Button onClick={() => setEditing({})} className="flex items-center gap-1.5"><Icon name="plus" className="h-4 w-4" />Tambah</Button>
       </PageHeader>
       <Alert>{error || action.error}</Alert>
 
@@ -83,9 +92,9 @@ export default function Transactions() {
 
       <Card>
         {loading && !data ? <Loading /> : <TransactionList rows={data?.rows ?? []} onEdit={setEditing} onDelete={remove} />}
-        <div className="mt-3 flex items-center justify-between text-sm">
+        <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
           <Button variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Sebelumnya</Button>
-          <span>Halaman {page + 1} dari {pages}</span>
+          <span className="text-slate-500">Halaman {page + 1} dari {pages} · {data?.count ?? 0} transaksi</span>
           <Button variant="secondary" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Berikutnya</Button>
         </div>
       </Card>

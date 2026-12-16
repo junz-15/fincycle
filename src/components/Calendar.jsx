@@ -1,3 +1,4 @@
+import Icon from './Icons'
 import { daysInMonth, namaBulan, parseDate, addMonths, today, TYPE_COLOR } from '../lib/format'
 
 const HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
@@ -9,11 +10,11 @@ export default function Calendar({ month, rows, selected, onSelect, onMonthChang
     <div>
       <div className="mb-3 flex items-center justify-between">
         {onMonthChange ? (
-          <button type="button" aria-label="Bulan sebelumnya" className="cursor-pointer rounded-lg px-3 py-1 hover:bg-slate-100" onClick={() => onMonthChange(addMonths(month, -1))}>‹</button>
+          <button type="button" aria-label="Bulan sebelumnya" className="cursor-pointer rounded-lg p-1.5 hover:bg-slate-100" onClick={() => onMonthChange(addMonths(month, -1))}><Icon name="chevronLeft" /></button>
         ) : <span />}
-        <p className="font-semibold">{namaBulan(month)}</p>
+        <p className="font-bold text-ink">{namaBulan(month)}</p>
         {onMonthChange ? (
-          <button type="button" aria-label="Bulan berikutnya" className="cursor-pointer rounded-lg px-3 py-1 hover:bg-slate-100" onClick={() => onMonthChange(addMonths(month, 1))}>›</button>
+          <button type="button" aria-label="Bulan berikutnya" className="cursor-pointer rounded-lg p-1.5 hover:bg-slate-100" onClick={() => onMonthChange(addMonths(month, 1))}><Icon name="chevronRight" /></button>
         ) : <span />}
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-sm">
@@ -28,9 +29,9 @@ export default function Calendar({ month, rows, selected, onSelect, onMonthChang
               key={date}
               data-date={date}
               onClick={() => onSelect(date)}
-              className={`flex h-12 cursor-pointer flex-col items-center justify-center rounded-lg border ${
-                date === selected ? 'border-indigo-600 bg-indigo-50' : 'border-transparent hover:bg-slate-100'
-              } ${date === today() ? 'font-bold text-indigo-700' : ''}`}
+              className={`flex h-11 cursor-pointer flex-col items-center justify-center rounded-xl border transition-colors ${
+                date === selected ? 'border-brand-600 bg-brand-50' : 'border-transparent hover:bg-slate-100'
+              } ${date === today() ? 'font-extrabold text-brand-700 ring-2 ring-gold ring-inset' : ''}`}
             >
               {i + 1}
               <span className="flex h-1.5 gap-0.5">

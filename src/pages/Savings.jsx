@@ -4,7 +4,8 @@ import { useAuth } from '../auth'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { estimateSaving, rupiah, today } from '../lib/format'
-import { Alert, Button, Card, Empty, Field, Loading, Modal, PageHeader, Progress } from '../components/ui'
+import Icon from '../components/Icons'
+import { Alert, Button, Card, Empty, Field, Loading, Modal, PageHeader, Progress, StatusChip } from '../components/ui'
 
 const MAX_IMAGE = 2 * 1024 * 1024
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
@@ -90,22 +91,33 @@ export default function Savings() {
   return (
     <>
       <PageHeader title="Tabungan">
-        <Button onClick={() => setAdding(true)}>+ Tambah</Button>
+        <Button onClick={() => setAdding(true)} className="flex items-center gap-1.5"><Icon name="plus" className="h-4 w-4" />Tambah</Button>
       </PageHeader>
       <Alert>{error}</Alert>
       {loading && !data && <Loading />}
       {data && !data.length && <Card><Empty>Belum ada tabungan.</Empty></Card>}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data?.map((g) => (
-          <Card key={g.id}>
-            {g.image_url && <img src={g.image_url} alt={g.name} className="mb-3 h-36 w-full rounded-lg object-cover" />}
-            <h2 className="font-semibold">{g.name}</h2>
-            <p className="text-sm text-slate-500">{rupiah(g.saved)} dari {rupiah(g.target)}</p>
-            <div className="my-2"><Progress value={g.saved} max={g.target} /></div>
-            <p className="text-xs text-slate-500">{estimateSaving(g).text}</p>
-            <Link to={`/tabungan/${g.id}`} className="mt-3 inline-block text-sm font-medium text-indigo-600">Lihat detail →</Link>
-          </Card>
+          <Link key={g.id} to={`/tabungan/${g.id}`} className="tile-link group block overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
+            {g.image_url
+              ? <img src={g.image_url} alt={g.name} className="h-36 w-full object-cover" />
+              : <div className="flex h-36 items-center justify-center bg-brand-50 text-brand-300"><Icon name="target" className="h-12 w-12" /></div>}
+            <div className="p-4">
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-bold text-ink">{g.name}</h2>
+                <span className="text-lg font-extrabold text-brand-600">{Math.min(100, Math.floor((g.saved / g.target) * 100))}%</span>
+              </div>
+              <p className="text-sm text-slate-500">{rupiah(g.saved)} dari {rupiah(g.target)}</p>
+              <div className="my-3"><Progress value={g.saved} max={g.target} tone={g.saved >= g.target ? 'bg-emerald-600' : 'bg-brand-600'} /></div>
+              <div className="flex items-center justify-between gap-2">
+                {estimateSaving(g).done
+                  ? <StatusChip tone="good">Target tercapai</StatusChip>
+                  : <span className="text-xs text-slate-500">{estimateSaving(g).text}</span>}
+                <span className="text-sm font-semibold text-brand-600 group-hover:underline">Lihat detail</span>
+              </div>
+            </div>
+          </Link>
         ))}
       </div>
 

@@ -2,17 +2,20 @@ import { Link, useNavigate } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { fetchAll, unwrap, useLoad } from '../lib/data'
 import {
-  daysInMonth, dueThrough, monthRange, recurringThrough, namaBulan, parseDate, rupiah, sumByType, tanggal, thisMonth, toDateString,
+  daysInMonth, dueThrough, monthRange, recurringThrough, namaBulan, parseDate, rupiah, sumByType, tanggal, thisMonth, toDateString, TYPE_COLOR,
 } from '../lib/format'
+import { CycleRing } from '../components/Brand'
 import Calendar from '../components/Calendar'
+import Money from '../components/Money'
 import { CategoryChart, DailyChart } from '../components/Charts'
 import TransactionList from '../components/TransactionList'
-import { Alert, Card, Empty, Loading, PageHeader, Stat } from '../components/ui'
+import Icon from '../components/Icons'
+import { Alert, Card, Empty, Loading, PageHeader, Progress, Stat, TypeIcon } from '../components/ui'
 
 async function loadDashboard() {
   const month = thisMonth()
   const { start, end } = monthRange(month)
-  const [rows, balance, installments, budgets, recent, opening, recurring] = await Promise.all([
+  const [rows, balance, installments, budgets, recent, opening, recurring, goals] = await Promise.all([
     fetchAll(() => supabase.from('transactions').select('*, categories(name)')
       .gte('transaction_date', start).lt('transaction_date', end).order('id')),
     supabase.from('my_balance').select('balance').single().then(unwrap),
@@ -22,8 +25,9 @@ async function loadDashboard() {
       .order('transaction_date', { ascending: false }).order('id', { ascending: false }).limit(5).then(unwrap),
     supabase.from('opening_balances').select('amount').maybeSingle().then(unwrap),
     supabase.from('recurring_status').select('*').order('next_date').then(unwrap),
+    supabase.from('savings_status').select('*').order('created_at', { ascending: false }).then(unwrap),
   ])
-  return { month, rows, balance: balance.balance, installments, budgets, recent, recurring, hasOpening: !!opening }
+  return { month, rows, balance: balance.balance, installments, budgets, recent, recurring, goals, hasOpening: !!opening }
 }
 
 export default function Dashboard() {
@@ -33,9 +37,12 @@ export default function Dashboard() {
   if (error) return <Alert>{error}</Alert>
   if (loading && !data) return <Loading />
 
-  const { month, rows, balance, installments, budgets, recent, recurring, hasOpening } = data
+  const { month, rows, balance, installments, budgets, recent, recurring, goals, hasOpening } = data
   const unpaid = dueThrough(installments, month) + recurringThrough(recurring, month)
   const free = balance - unpaid
+  const totalDays = daysInMonth(month)
+  const dayNow = new Date().getDate()
+  const daysLeft = totalDays - dayNow + 1 // termasuk hari ini
   const total = sumByType(rows)
 
   const daily = Array.from({ length: daysInMonth(month) }, (_, i) => {
@@ -54,13 +61,22 @@ export default function Dashboard() {
   soon.setDate(soon.getDate() + 7)
   const due = installments.filter((c) => parseDate(c.next_due_date) <= soon)
 
-  const budgetWarnings = budgets
+  const budgetUse = budgets
     .map((b) => ({
       ...b,
       spent: rows.filter((r) => r.type === 'pengeluaran' && r.category_id === b.category_id)
         .reduce((s, r) => s + Number(r.amount), 0),
     }))
-    .filter((b) => b.spent >= b.limit_amount * 0.8)
+    .sort((a, b) => b.spent / b.limit_amount - a.spent / a.limit_amount)
+  const budgetWarnings = budgetUse.filter((b) => b.spent >= b.limit_amount * 0.8)
+
+  // Tagihan terdekat: cicilan dan pengeluaran rutin yang belum dibayar
+  const bills = [
+    ...installments.map((c) => ({ key: `c${c.id}`, name: c.item_name, date: c.next_due_date, amount: c.paid_count >= c.tenor - 1 ? c.remaining : Math.floor(c.price / c.tenor), type: 'cicilan', to: '/cicilan' })),
+    ...recurring.filter((r) => r.type === 'pengeluaran').map((r) => ({ key: `r${r.id}`, name: r.title, date: r.next_date, amount: r.amount, type: 'pengeluaran', to: '/rutin' })),
+  ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3)
+  const goal = goals.find((g) => g.saved < g.target) ?? goals[0]
+  const todayStr = toDateString(new Date())
 
   return (
     <>
@@ -89,43 +105,111 @@ export default function Dashboard() {
         </Alert>
       ))}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Stat
-          label="Saldo tersedia"
-          value={rupiah(balance)}
-          tone={balance < 0 ? 'text-rose-600' : 'text-slate-900'}
-          note={!hasOpening && <Link to="/profil" className="text-indigo-600 underline">Atur saldo awal</Link>}
-        />
-        <Stat
-          label="Aman dibelanjakan"
-          value={rupiah(free)}
-          tone={free < 0 ? 'text-rose-600' : 'text-emerald-600'}
-          note={unpaid
-            ? `Sudah dikurangi cicilan & pengeluaran rutin ${rupiah(unpaid)} (sampai akhir bulan ini)`
-            : 'Tidak ada cicilan atau pengeluaran rutin yang tertunda'}
-        />
-      </div>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        <Stat label="Pemasukan bulan ini" value={rupiah(total.pemasukan)} tone="text-emerald-600" />
-        <Stat label="Pengeluaran bulan ini" value={rupiah(total.pengeluaran)} tone="text-rose-600" />
-        <Stat label="Cicilan bulan ini" value={rupiah(total.cicilan)} tone="text-indigo-600" />
-      </div>
+      <div className="stagger grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        {/* Kartu utama: 2 x 2 */}
+        <div className="relative col-span-2 overflow-hidden rounded-3xl bg-ink p-5 text-white md:p-6 lg:row-span-2">
+          <div aria-hidden="true" className="glow pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-500/40 blur-3xl" />
+          <div className="relative flex h-full flex-col gap-5">
+            <div className="flex items-start justify-between gap-4">
+              <section>
+                <p className="text-sm text-white/70">Aman dibelanjakan</p>
+                <p className={`mt-1 text-4xl font-extrabold tracking-tight md:text-5xl ${free < 0 ? 'text-rose-300' : ''}`}>
+                  <Money value={free} />
+                </p>
+              </section>
+              <CycleRing progress={dayNow / totalDays} size={84} stroke={8}>
+                <span className="text-xl leading-none font-extrabold">{dayNow}</span>
+                <span className="text-[10px] text-white/70">dari {totalDays}</span>
+              </CycleRing>
+            </div>
+            <div className="rounded-2xl bg-white/[0.07] p-4">
+              <p className="text-sm text-white/80">
+                {free > 0
+                  ? <>Rata-rata <strong className="text-gold">{rupiah(Math.floor(free / daysLeft))}</strong> per hari untuk {daysLeft} hari ke depan</>
+                  : 'Tidak ada sisa untuk dibelanjakan bulan ini'}
+              </p>
+              <p className="mt-1 text-xs text-white/60">
+                {unpaid
+                  ? `Sudah dikurangi cicilan & pengeluaran rutin ${rupiah(unpaid)} (sampai akhir bulan ini)`
+                  : 'Tidak ada cicilan atau pengeluaran rutin yang tertunda'}
+              </p>
+            </div>
+            <section className="mt-auto flex flex-wrap items-baseline justify-between gap-2 border-t border-white/10 pt-4">
+              <p className="text-sm text-white/70">Saldo tersedia</p>
+              <p className={`text-2xl font-bold ${balance < 0 ? 'text-rose-300' : ''}`}><Money value={balance} /></p>
+              {!hasOpening && <Link to="/profil" className="w-full text-xs text-gold underline">Atur saldo awal</Link>}
+            </section>
+          </div>
+        </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card title="Arus harian" className="lg:col-span-2">
+        <Stat label="Pemasukan bulan ini" value={<Money value={total.pemasukan} />} accent={TYPE_COLOR.pemasukan} />
+        <Stat label="Pengeluaran bulan ini" value={<Money value={total.pengeluaran} />} accent={TYPE_COLOR.pengeluaran} />
+        <Stat label="Cicilan bulan ini" value={<Money value={total.cicilan} />} accent={TYPE_COLOR.cicilan} />
+
+        <Link to="/tabungan" className="tile-link flex flex-col rounded-2xl border border-slate-200/80 bg-white p-4 md:p-5">
+          <p className="flex items-center gap-2 text-sm text-slate-500"><Icon name="target" className="h-4 w-4" />Tabungan</p>
+          {goal ? (
+            <>
+              <p className="mt-1 truncate font-bold text-ink">{goal.name}</p>
+              <p className="mt-auto pt-2 text-xl font-extrabold text-brand-600">{Math.min(100, Math.floor((goal.saved / goal.target) * 100))}%</p>
+              <Progress value={goal.saved} max={goal.target} />
+            </>
+          ) : <p className="mt-auto pt-2 text-sm font-semibold text-brand-600">Buat target pertama</p>}
+        </Link>
+
+        <Card title="Arus harian" className="col-span-2 lg:col-span-3">
           <DailyChart data={daily} />
         </Card>
-        <Card title="Kalender">
-          <Calendar month={month} rows={rows} onSelect={(date) => navigate(`/kalender?tanggal=${date}`)} />
+
+        <Card title="Anggaran" className="col-span-2 lg:col-span-1" action={<Link to="/anggaran" className="text-sm text-brand-600">Atur</Link>}>
+          {!budgetUse.length && <Empty>Belum ada anggaran.</Empty>}
+          <ul className="space-y-4">
+            {budgetUse.slice(0, 4).map((b) => {
+              const ratio = b.spent / b.limit_amount
+              return (
+                <li key={b.id}>
+                  <div className="mb-1.5 flex justify-between gap-2 text-sm">
+                    <span className="truncate font-semibold text-ink">{b.categories.name}</span>
+                    <span className="text-slate-500">{Math.round(ratio * 100)}%</span>
+                  </div>
+                  <Progress value={b.spent} max={b.limit_amount} tone={ratio > 1 ? 'bg-rose-600' : ratio >= 0.8 ? 'bg-amber-500' : 'bg-emerald-600'} />
+                </li>
+              )
+            })}
+          </ul>
         </Card>
-        <Card title="Pengeluaran per kategori">
+
+        <Card title="Tagihan terdekat" className="col-span-2">
+          {!bills.length && <Empty>Tidak ada tagihan.</Empty>}
+          <ul className="space-y-1">
+            {bills.map((b) => (
+              <li key={b.key}>
+                <Link to={b.to} className="-mx-2 flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-slate-50">
+                  <TypeIcon type={b.type} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ink">{b.name}</p>
+                    <p className={`text-xs ${b.date < todayStr ? 'font-semibold text-rose-600' : 'text-slate-500'}`}>{tanggal(b.date)}</p>
+                  </div>
+                  <p className="text-sm font-bold text-ink">{rupiah(b.amount)}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card title="Pengeluaran per kategori" className="col-span-2">
           {Object.keys(byCategory).length ? (
             <CategoryChart data={Object.entries(byCategory).map(([name, value]) => ({ name, value }))} />
           ) : (
             <Empty>Belum ada pengeluaran bulan ini.</Empty>
           )}
         </Card>
-        <Card title="Transaksi terbaru" className="lg:col-span-2" action={<Link to="/transaksi" className="text-sm text-indigo-600">Lihat semua</Link>}>
+
+        <Card title="Kalender" className="col-span-2">
+          <Calendar month={month} rows={rows} onSelect={(date) => navigate(`/kalender?tanggal=${date}`)} />
+        </Card>
+
+        <Card title="Transaksi terbaru" className="col-span-2" action={<Link to="/transaksi" className="text-sm text-brand-600">Lihat semua</Link>}>
           <TransactionList rows={recent} />
         </Card>
       </div>

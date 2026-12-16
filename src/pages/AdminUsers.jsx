@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { tanggal, toDateString } from '../lib/format'
+import Icon from '../components/Icons'
 import { exportUsersExcel, exportUsersPdf } from '../lib/export'
-import { Alert, Button, Card, Empty, Field, Loading, PageHeader } from '../components/ui'
+import { Alert, Avatar, Button, Card, Empty, Field, Loading, PageHeader, StatusChip } from '../components/ui'
 
 export default function AdminUsers() {
   const action = useAction()
@@ -41,8 +42,8 @@ export default function AdminUsers() {
   return (
     <>
       <PageHeader title="Kelola User">
-        <Button variant="secondary" disabled={!shown.length || action.busy} onClick={() => action.run(() => exportUsersPdf(shown))}>Unduh PDF</Button>
-        <Button variant="secondary" disabled={!shown.length || action.busy} onClick={() => action.run(() => exportUsersExcel(shown))}>Unduh Excel</Button>
+        <Button variant="secondary" disabled={!shown.length || action.busy} onClick={() => action.run(() => exportUsersPdf(shown))} className="flex items-center gap-1.5"><Icon name="download" className="h-4 w-4" />Unduh PDF</Button>
+        <Button variant="secondary" disabled={!shown.length || action.busy} onClick={() => action.run(() => exportUsersExcel(shown))} className="flex items-center gap-1.5"><Icon name="download" className="h-4 w-4" />Unduh Excel</Button>
       </PageHeader>
       <Alert>{action.error}</Alert>
 
@@ -64,13 +65,12 @@ export default function AdminUsers() {
         <ul className="divide-y divide-slate-100">
           {shown.map((u) => (
             <li key={u.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+              <Avatar name={u.name || u.email} />
               <div className="min-w-0 flex-1">
-                <p className="font-medium">{u.name || '(tanpa nama)'}</p>
+                <p className="font-semibold text-ink">{u.name || '(tanpa nama)'}</p>
                 <p className="truncate text-slate-500">{u.email} · daftar {tanggal(toDateString(new Date(u.created_at)))}</p>
               </div>
-              <span className={`rounded-full px-2 py-0.5 text-xs ${u.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}>
-                {u.is_active ? 'Aktif' : 'Nonaktif'}
-              </span>
+              <StatusChip tone={u.is_active ? 'good' : 'idle'}>{u.is_active ? 'Aktif' : 'Nonaktif'}</StatusChip>
               <Button variant="secondary" disabled={action.busy} onClick={() => toggle(u)}>
                 {u.is_active ? 'Nonaktifkan' : 'Aktifkan'}
               </Button>

@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { estimateSaving, rupiah, tanggal, toDateString } from '../lib/format'
-import { Alert, Button, Card, Empty, Field, Loading, PageHeader, Progress } from '../components/ui'
+import { CycleRing } from '../components/Brand'
+import Money from '../components/Money'
+import { Alert, Button, Card, Empty, Field, Loading, PageHeader, TypeIcon } from '../components/ui'
 import { withImageUrls } from './Savings'
 
 export default function SavingDetail() {
@@ -54,21 +56,30 @@ export default function SavingDetail() {
   return (
     <>
       <PageHeader title={goal.name}>
-        <Link to="/tabungan" className="text-sm text-indigo-600">← Kembali</Link>
+        <Link to="/tabungan" className="text-sm text-brand-600">← Kembali</Link>
         <Button variant="danger" onClick={remove} disabled={action.busy}>Hapus</Button>
       </PageHeader>
       <Alert>{action.error}</Alert>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Progres">
-          {goal.image_url && <img src={goal.image_url} alt={goal.name} className="mb-3 h-48 w-full rounded-lg object-cover" />}
-          <p className="text-2xl font-bold">{rupiah(goal.saved)}</p>
-          <p className="text-sm text-slate-500">dari target {rupiah(goal.target)} ({Math.round((goal.saved / goal.target) * 100)}%)</p>
-          <div className="my-3"><Progress value={goal.saved} max={goal.target} /></div>
-          <p className="text-sm">Kekurangan: {rupiah(Math.max(0, goal.target - goal.saved))}</p>
-          <p className="text-sm">Rencana: {rupiah(goal.amount_per_period)} / {goal.frequency}</p>
-          <p className="text-sm">Perkiraan: {estimateSaving(goal).text}</p>
-          <p className="text-sm text-slate-500">Mulai {tanggal(goal.start_date)}</p>
+        <Card>
+          {goal.image_url && <img src={goal.image_url} alt={goal.name} className="mb-4 h-44 w-full rounded-xl object-cover" />}
+          <div className="flex items-center gap-5">
+            <CycleRing progress={goal.saved / goal.target} size={116} stroke={11} track="#e8edf3" color="var(--color-brand-600)">
+              <span className="text-2xl font-extrabold text-ink">{Math.min(100, Math.floor((goal.saved / goal.target) * 100))}%</span>
+            </CycleRing>
+            <div>
+              <p className="text-sm text-slate-500">Terkumpul</p>
+              <p className="text-2xl font-extrabold text-ink"><Money value={goal.saved} /></p>
+              <p className="text-sm text-slate-500">dari target {rupiah(goal.target)}</p>
+            </div>
+          </div>
+          <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
+            <div className="rounded-xl bg-slate-50 p-3"><dt className="text-slate-500">Kekurangan</dt><dd className="font-bold text-ink">{rupiah(Math.max(0, goal.target - goal.saved))}</dd></div>
+            <div className="rounded-xl bg-slate-50 p-3"><dt className="text-slate-500">Rencana</dt><dd className="font-bold text-ink">{rupiah(goal.amount_per_period)} / {goal.frequency}</dd></div>
+            <div className="rounded-xl bg-slate-50 p-3"><dt className="text-slate-500">Perkiraan</dt><dd className="font-bold text-ink">{estimateSaving(goal).text}</dd></div>
+            <div className="rounded-xl bg-slate-50 p-3"><dt className="text-slate-500">Mulai</dt><dd className="font-bold text-ink">{tanggal(goal.start_date)}</dd></div>
+          </dl>
         </Card>
 
         <Card title="Catat tabungan">
@@ -93,12 +104,13 @@ export default function SavingDetail() {
           {!entries.length && <Empty>Belum ada riwayat.</Empty>}
           <ul className="divide-y divide-slate-100">
             {entries.map((e) => (
-              <li key={e.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <div>
-                  <p>{e.note || (e.type === 'tambah' ? 'Menabung' : 'Penarikan')}</p>
+              <li key={e.id} className="flex items-center gap-3 py-2.5 text-sm">
+                <TypeIcon type={e.type === 'tambah' ? 'pemasukan' : 'pengeluaran'} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-ink">{e.note || (e.type === 'tambah' ? 'Menabung' : 'Penarikan')}</p>
                   <p className="text-xs text-slate-500">{tanggal(toDateString(new Date(e.created_at)))}</p>
                 </div>
-                <p className={`font-semibold ${e.type === 'tambah' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <p className={`font-bold ${e.type === 'tambah' ? 'text-emerald-600' : 'text-rose-600'}`}>
                   {e.type === 'tambah' ? '+' : '-'}{rupiah(e.amount)}
                 </p>
               </li>

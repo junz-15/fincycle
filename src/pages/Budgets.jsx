@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { fetchAll, unwrap, useAction, useLoad } from '../lib/data'
 import { monthRange, rupiah, thisMonth } from '../lib/format'
-import { Alert, Button, Card, Empty, Field, Loading, PageHeader, Progress } from '../components/ui'
+import { Alert, Button, Card, Empty, Field, Loading, PageHeader, Progress, StatusChip } from '../components/ui'
 
 export default function Budgets() {
   const [month, setMonth] = useState(thisMonth())
@@ -63,17 +63,28 @@ export default function Budgets() {
 
       {loading && !data && <Loading />}
       {data && !data.budgets.length && <Card><Empty>Belum ada anggaran untuk bulan ini.</Empty></Card>}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="stagger grid gap-4 sm:grid-cols-2">
         {data?.budgets.map((b) => {
           const spent = data.spending.filter((s) => s.category_id === b.category_id).reduce((t, s) => t + Number(s.amount), 0)
           const ratio = spent / b.limit_amount
           return (
-            <Card key={b.id} title={b.categories.name} action={<Button variant="linkDanger" onClick={() => remove(b)}>Hapus</Button>}>
-              <p className="mb-2 text-sm">{rupiah(spent)} dari {rupiah(b.limit_amount)} ({Math.round(ratio * 100)}%)</p>
-              <Progress value={spent} max={b.limit_amount} tone={ratio > 1 ? 'bg-rose-600' : ratio >= 0.8 ? 'bg-amber-500' : 'bg-emerald-500'} />
-              <p className="mt-2 text-xs text-slate-500">
-                {ratio > 1 ? `Lewat ${rupiah(spent - b.limit_amount)}` : `Tersisa ${rupiah(b.limit_amount - spent)}`}
-              </p>
+            <Card key={b.id}>
+              <div className="mb-3 flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="font-bold text-ink">{b.categories.name}</h2>
+                  <p className="text-sm text-slate-500">{rupiah(spent)} dari {rupiah(b.limit_amount)} ({Math.round(ratio * 100)}%)</p>
+                </div>
+                <Button variant="linkDanger" onClick={() => remove(b)}>Hapus</Button>
+              </div>
+              <Progress value={spent} max={b.limit_amount} tone={ratio > 1 ? 'bg-rose-600' : ratio >= 0.8 ? 'bg-amber-500' : 'bg-emerald-600'} />
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <StatusChip tone={ratio > 1 ? 'bad' : ratio >= 0.8 ? 'warn' : 'good'}>
+                  {ratio > 1 ? 'Terlewati' : ratio >= 0.8 ? 'Hampir habis' : 'Aman'}
+                </StatusChip>
+                <p className="text-sm font-semibold text-ink">
+                  {ratio > 1 ? `Lewat ${rupiah(spent - b.limit_amount)}` : `Tersisa ${rupiah(b.limit_amount - spent)}`}
+                </p>
+              </div>
             </Card>
           )
         })}

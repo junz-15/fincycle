@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { rupiah, tanggal, today } from '../lib/format'
-import { Alert, Button, Card, Empty, Field, Loading, Modal, PageHeader, Progress, Stat } from '../components/ui'
+import { CycleRing } from '../components/Brand'
+import Icon from '../components/Icons'
+import Money from '../components/Money'
+import { Alert, Button, Card, Empty, Field, Loading, Modal, PageHeader, StatusChip } from '../components/ui'
 
 function AddForm({ onSaved }) {
   const [form, setForm] = useState({
@@ -77,7 +80,7 @@ function PayForm({ item, onSaved }) {
     <form onSubmit={submit} className="space-y-3">
       <Alert>{error}</Alert>
       <p className="text-sm">Pembayaran ke-{item.paid_count + 1} untuk <strong>{item.item_name}</strong></p>
-      <p className="text-2xl font-bold">{rupiah(amount)}</p>
+      <p className="text-3xl font-extrabold text-ink">{rupiah(amount)}</p>
       <Field label="Tanggal bayar">
         <input className="input" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
       </Field>
@@ -103,42 +106,55 @@ export default function Installments() {
   return (
     <>
       <PageHeader title="Cicilan">
-        <Button onClick={() => setAdding(true)}>+ Tambah</Button>
+        <Button onClick={() => setAdding(true)} className="flex items-center gap-1.5"><Icon name="plus" className="h-4 w-4" />Tambah</Button>
       </PageHeader>
       <Alert>{error || action.error}</Alert>
 
       {loading && !data ? <Loading /> : (
         <>
-          <div className="mb-4">
-            <Stat label="Total sisa cicilan" value={rupiah(data?.reduce((s, c) => s + Number(c.remaining), 0))} />
-          </div>
-          {!data?.length && <Card><Empty>Belum ada cicilan.</Empty></Card>}
-          <div className="grid gap-4 sm:grid-cols-2">
-            {data?.map((c) => (
-              <Card
-                key={c.id}
-                title={c.item_name}
-                action={<Button variant="linkDanger" onClick={() => remove(c)}>Hapus</Button>}
-              >
-                <p className="text-sm text-slate-500">
-                  Harga {rupiah(c.price)} · {c.tenor} bulan · sudah {c.paid_count}x bayar
-                </p>
-                <div className="my-3"><Progress value={c.paid} max={c.price} tone="bg-emerald-500" /></div>
-                <div className="flex items-end justify-between gap-3">
-                  <div>
-                    <p className="text-sm">Sisa <strong>{rupiah(c.remaining)}</strong></p>
-                    <p className="text-xs text-slate-500">
-                      {c.next_due_date ? `Jatuh tempo ${tanggal(c.next_due_date)}` : 'Tidak ada tagihan lagi'}
-                    </p>
+          {data?.length > 0 && (
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-ink p-5 text-white md:p-6">
+              <div>
+                <p className="text-sm text-white/70">Total sisa cicilan</p>
+                <p className="mt-1 text-3xl font-extrabold"><Money value={data.reduce((s, c) => s + Number(c.remaining), 0)} /></p>
+              </div>
+              <p className="text-sm text-white/70">
+                {data.filter((c) => c.remaining > 0).length} berjalan · {data.filter((c) => c.remaining <= 0).length} lunas
+              </p>
+            </div>
+          )}
+          {!data?.length && <Card><Empty>Belum ada cicilan. Tambahkan barang yang sedang kamu cicil.</Empty></Card>}
+          <div className="stagger grid gap-4 sm:grid-cols-2">
+            {data?.map((c) => {
+              const lunas = c.remaining <= 0
+              const late = !lunas && c.next_due_date < today()
+              return (
+                <Card key={c.id}>
+                  <div className="flex gap-4">
+                    <CycleRing progress={c.paid / c.price} size={84} stroke={8} track="#e8edf3" color={lunas ? 'var(--color-emerald-600)' : 'var(--color-brand-600)'}>
+                      <span className="text-lg leading-none font-extrabold text-ink">{c.paid_count}</span>
+                      <span className="text-[11px] text-slate-500">dari {c.tenor}</span>
+                    </CycleRing>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="truncate font-bold text-ink">{c.item_name}</h2>
+                        <Button variant="linkDanger" onClick={() => remove(c)}>Hapus</Button>
+                      </div>
+                      <p className="text-sm text-slate-500">
+                        Harga {rupiah(c.price)} · {c.tenor} bulan · sudah {c.paid_count}x bayar
+                      </p>
+                      <p className="mt-2 text-sm">Sisa <strong className="text-ink">{rupiah(c.remaining)}</strong></p>
+                    </div>
                   </div>
-                  {c.remaining > 0 ? (
-                    <Button onClick={() => setPaying(c)}>Bayar</Button>
-                  ) : (
-                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-700">Lunas</span>
-                  )}
-                </div>
-              </Card>
-            ))}
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                    {lunas
+                      ? <StatusChip tone="good">Lunas</StatusChip>
+                      : <StatusChip tone={late ? 'bad' : 'idle'}>{late ? 'Terlambat' : 'Jatuh tempo'} {tanggal(c.next_due_date)}</StatusChip>}
+                    {!lunas && <Button onClick={() => setPaying(c)}>Bayar</Button>}
+                  </div>
+                </Card>
+              )
+            })}
           </div>
         </>
       )}

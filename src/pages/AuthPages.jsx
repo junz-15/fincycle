@@ -1,18 +1,27 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useAuth } from '../auth'
+import { CycleRing, Logo } from '../components/Brand'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction } from '../lib/data'
-import { Alert, Button, Card, Field, Loading } from '../components/ui'
+import { Alert, Button, Field, Loading } from '../components/ui'
 
 function AuthShell({ title, children }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-600 to-purple-700 p-4">
-      <Card className="w-full max-w-sm p-6!">
-        <Link to="/" className="text-sm text-indigo-600">← FinCycle</Link>
-        <h1 className="mt-2 mb-4 text-2xl font-bold">{title}</h1>
-        {children}
-      </Card>
+    <div className="min-h-screen md:grid md:grid-cols-2">
+      <div className="hidden flex-col items-center justify-center gap-8 bg-ink p-10 text-center text-white md:flex">
+        <CycleRing progress={0.72} size={220} stroke={18}>
+          <Logo className="h-24 w-24 text-white" />
+        </CycleRing>
+        <p className="max-w-xs text-xl leading-snug font-bold">Tahu uangmu ke mana, sebelum akhir bulan datang.</p>
+      </div>
+      <div className="flex min-h-screen items-center justify-center p-5">
+        <div className="page-in w-full max-w-sm">
+          <Link to="/" className="text-sm font-semibold text-brand-600">← FinCycle</Link>
+          <h1 className="mt-3 mb-5 text-3xl font-extrabold text-ink">{title}</h1>
+          {children}
+        </div>
+      </div>
     </div>
   )
 }
@@ -50,7 +59,7 @@ export function Login() {
         </Field>
         <Button type="submit" className="w-full" disabled={busy}>Masuk</Button>
       </form>
-      <div className="mt-4 flex justify-between text-sm text-indigo-600">
+      <div className="mt-4 flex justify-between text-sm text-brand-600">
         <Link to="/register">Daftar akun</Link>
         <Link to="/lupa-password">Lupa password?</Link>
       </div>
@@ -101,7 +110,7 @@ export function Register() {
           <Button type="submit" className="w-full" disabled={busy}>Daftar</Button>
         </form>
       )}
-      <p className="mt-4 text-sm">Sudah punya akun? <Link to="/login" className="text-indigo-600">Masuk</Link></p>
+      <p className="mt-4 text-sm">Sudah punya akun? <Link to="/login" className="text-brand-600">Masuk</Link></p>
     </AuthShell>
   )
 }
@@ -134,7 +143,7 @@ export function ForgotPassword() {
           <Button type="submit" className="w-full" disabled={busy}>Kirim link reset</Button>
         </form>
       )}
-      <p className="mt-4 text-sm"><Link to="/login" className="text-indigo-600">Kembali ke halaman masuk</Link></p>
+      <p className="mt-4 text-sm"><Link to="/login" className="text-brand-600">Kembali ke halaman masuk</Link></p>
     </AuthShell>
   )
 }

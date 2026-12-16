@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import { unwrap, useLoad } from '../lib/data'
 import { parseDate, tanggal, toDateString } from '../lib/format'
 import { MonthlyCountChart } from '../components/Charts'
-import { Alert, Card, Empty, Loading, PageHeader, Stat } from '../components/ui'
+import { Alert, Avatar, Card, Empty, Loading, PageHeader, Stat } from '../components/ui'
 
 // Dimuat terpisah: kalau grafiknya gagal, angka ringkasan tetap tampil
 function MonthlyCounts() {
@@ -23,7 +23,7 @@ function MonthlyCounts() {
         <>
           <MonthlyCountChart data={data} />
           <details className="mt-2 text-sm">
-            <summary className="cursor-pointer text-indigo-600">Lihat sebagai tabel</summary>
+            <summary className="cursor-pointer text-brand-600">Lihat sebagai tabel</summary>
             <table className="mt-2 w-full max-w-xs">
               <tbody>
                 {data.map((d) => (
@@ -60,7 +60,7 @@ export default function Admin() {
   return (
     <>
       <PageHeader title="Ringkasan Admin" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Stat label="Total user" value={stats.total_users} />
         <Stat label="User aktif" value={active} tone="text-emerald-600" />
         <Stat label="User nonaktif" value={users.length - active} tone="text-slate-500" />
@@ -71,13 +71,14 @@ export default function Admin() {
 
       <MonthlyCounts />
 
-      <Card title="User terbaru" className="mt-4" action={<Link to="/admin/user" className="text-sm text-indigo-600">Kelola semua</Link>}>
+      <Card title="User terbaru" className="mt-4" action={<Link to="/admin/user" className="text-sm text-brand-600">Kelola semua</Link>}>
         {!users.length && <Empty>Belum ada user biasa. Akun admin tidak ikut dihitung.</Empty>}
         <ul className="divide-y divide-slate-100">
           {users.slice(0, 5).map((u) => (
-            <li key={u.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-              <div className="min-w-0">
-                <p className="font-medium">{u.name || '(tanpa nama)'}</p>
+            <li key={u.id} className="flex items-center gap-3 py-3 text-sm">
+              <Avatar name={u.name || u.email} />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-ink">{u.name || '(tanpa nama)'}</p>
                 <p className="truncate text-slate-500">{u.email}</p>
               </div>
               <span className="shrink-0 text-slate-500">{tanggal(toDateString(new Date(u.created_at)))}</span>

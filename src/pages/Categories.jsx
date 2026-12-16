@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
-import { TYPE_LABEL } from '../lib/format'
-import { Alert, Button, Card, Field, PageHeader } from '../components/ui'
+import { TYPE_COLOR, TYPE_LABEL } from '../lib/format'
+import { Alert, Button, Card, Field, PageHeader, TypeIcon } from '../components/ui'
 
 export default function Categories() {
   const [form, setForm] = useState({ name: '', type: 'pengeluaran' })
@@ -54,13 +54,21 @@ export default function Categories() {
         </form>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="stagger grid gap-4 sm:grid-cols-2">
         {['pengeluaran', 'pemasukan'].map((type) => (
-          <Card key={type} title={TYPE_LABEL[type]}>
+          <Card key={type}>
+            <div className="mb-2 flex items-center gap-3">
+              <TypeIcon type={type} />
+              <h2 className="font-bold text-ink">{TYPE_LABEL[type]}</h2>
+              <span className="ml-auto text-sm text-slate-500">{data?.filter((c) => c.type === type).length ?? 0} kategori</span>
+            </div>
             <ul className="divide-y divide-slate-100">
               {data?.filter((c) => c.type === type).map((c) => (
-                <li key={c.id} className="flex items-center justify-between py-2 text-sm">
-                  {c.name}
+                <li key={c.id} className="flex items-center justify-between py-2.5 text-sm">
+                  <span className="flex items-center gap-2.5 font-medium">
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: TYPE_COLOR[type] }} />
+                    {c.name}
+                  </span>
                   <span className="flex gap-3">
                     <Button variant="link" onClick={() => rename(c)}>Ubah</Button>
                     <Button variant="linkDanger" onClick={() => remove(c)}>Hapus</Button>

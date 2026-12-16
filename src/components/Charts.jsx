@@ -4,14 +4,16 @@ import {
 } from 'recharts'
 import { ringkas, rupiah, TYPE_COLOR, TYPE_LABEL } from '../lib/format'
 
-const PALETTE = ['#4f46e5', '#059669', '#e11d48', '#d97706', '#0891b2', '#7c3aed', '#65a30d', '#64748b']
+const PALETTE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']
+
+const TOOLTIP = { borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15,39,66,0.12)', fontSize: 13 }
 
 const axes = (xKey) => (
   <>
-    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+    <CartesianGrid vertical={false} stroke="#e8edf3" />
     <XAxis dataKey={xKey} fontSize={12} />
     <YAxis tickFormatter={ringkas} fontSize={12} width={55} />
-    <Tooltip formatter={(v) => rupiah(v)} />
+    <Tooltip contentStyle={TOOLTIP} formatter={(v) => rupiah(v)} />
     <Legend />
   </>
 )
@@ -42,7 +44,7 @@ export const CategoryChart = ({ data }) => (
       <Pie data={data} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90}>
         {data.map((d, i) => <Cell key={d.name} fill={PALETTE[i % PALETTE.length]} />)}
       </Pie>
-      <Tooltip formatter={(v) => rupiah(v)} />
+      <Tooltip contentStyle={TOOLTIP} formatter={(v) => rupiah(v)} />
       <Legend />
     </PieChart>
   </ResponsiveContainer>
@@ -54,8 +56,8 @@ export const MonthlyCountChart = ({ data }) => (
       <CartesianGrid vertical={false} stroke="#e2e8f0" />
       <XAxis dataKey="label" fontSize={12} tickLine={false} />
       <YAxis allowDecimals={false} fontSize={12} width={40} axisLine={false} tickLine={false} />
-      <Tooltip formatter={(v) => [v, 'Transaksi']} />
-      <Bar dataKey="total" fill="#4f46e5" radius={[4, 4, 0, 0]} maxBarSize={32} />
+      <Tooltip contentStyle={TOOLTIP} formatter={(v) => [v, 'Transaksi']} />
+      <Bar dataKey="total" fill="#1d5fc4" radius={[4, 4, 0, 0]} maxBarSize={32} />
     </BarChart>
   </ResponsiveContainer>
 )

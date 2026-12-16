@@ -1,0 +1,38 @@
+// Ikon garis sederhana, tanpa library tambahan
+const PATHS = {
+  home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6',
+  swap: 'M7 7h12m0 0l-3-3m3 3l-3 3M17 17H5m0 0l3-3m-3 3l3 3',
+  calendar: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4',
+  card: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  repeat: 'M5 11V9a3 3 0 013-3h11m0 0l-3-3m3 3l-3 3M19 13v2a3 3 0 01-3 3H5m0 0l3 3m-3-3l3-3',
+  target: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',
+  gauge: 'M4 18a8 8 0 1116 0M12 18l4-5M4 18h16',
+  tag: 'M4 4h7l9 9-7 7-9-9zM8.5 8.5h.01',
+  chart: 'M4 20h16M7 20v-7M12 20V5M17 20v-10',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM5 20a7 7 0 0114 0',
+  users: 'M9 12a4 4 0 100-8 4 4 0 000 8zM2 20a7 7 0 0114 0M16 4.5a4 4 0 010 7.5M18 14a7 7 0 014 6',
+  logout: 'M14 4H5v16h9M10 12h11m0 0l-4-4m4 4l-4 4',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  close: 'M6 6l12 12M18 6L6 18',
+  wallet: 'M4 7h14v3h2v9H4zM4 7l11-3v3M16 14.5h.01',
+  phone: 'M7 3h10v18H7zM11 18h2',
+  alert: 'M12 4l9 16H3zM12 10v4M12 17h.01',
+  check: 'M5 13l4 4L19 7',
+  in: 'M12 5v14m0 0l-5-5m5 5l5-5',
+  out: 'M12 19V5m0 0l-5 5m5-5l5 5',
+  clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+  plus: 'M12 5v14M5 12h14',
+  download: 'M12 4v11m0 0l-4-4m4 4l4-4M5 20h14',
+  search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4',
+  chevronLeft: 'M15 6l-6 6 6 6',
+  chevronRight: 'M9 6l6 6-6 6',
+  image: 'M4 5h16v14H4zM4 15l5-5 4 4 2-2 5 5M15 9h.01',
+}
+
+export default function Icon({ name, className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${className}`}>
+      <path d={PATHS[name]} />
+    </svg>
+  )
+}

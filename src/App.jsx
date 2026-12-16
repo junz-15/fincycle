@@ -50,7 +50,7 @@ export default function App() {
         </Route>
       </Route>
 
-      <Route path="*" element={<p className="p-8 text-center">Halaman tidak ditemukan. <a className="text-indigo-600 underline" href="/">Ke beranda</a></p>} />
+      <Route path="*" element={<p className="p-8 text-center">Halaman tidak ditemukan. <a className="text-brand-600 underline" href="/">Ke beranda</a></p>} />
     </Routes>
   )
 }

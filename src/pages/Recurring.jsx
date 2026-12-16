@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { rupiah, tanggal, thisMonth, today } from '../lib/format'
-import { Alert, Button, Card, Empty, Field, Loading, Modal, PageHeader, TypeBadge } from '../components/ui'
+import Icon from '../components/Icons'
+import { Alert, Button, Card, Empty, Field, Loading, Modal, PageHeader, StatusChip, TypeIcon } from '../components/ui'
 
 function RecurringForm({ initial, onSaved }) {
   const [form, setForm] = useState({
@@ -93,41 +94,38 @@ export default function Recurring() {
   return (
     <>
       <PageHeader title="Transaksi Rutin">
-        <Button onClick={() => setForm({})}>+ Tambah</Button>
+        <Button onClick={() => setForm({})} className="flex items-center gap-1.5"><Icon name="plus" className="h-4 w-4" />Tambah</Button>
       </PageHeader>
       <Alert>{error || action.error}</Alert>
 
       {loading && !data ? <Loading /> : (
         <>
           {!data?.length && <Card><Empty>Belum ada jadwal. Tambahkan gaji, kos, atau langganan bulanan.</Empty></Card>}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="stagger grid gap-4 sm:grid-cols-2">
             {data?.map((r) => {
               const due = r.next_date <= today()
               return (
-                <Card
-                  key={r.id}
-                  title={r.title}
-                  action={(
+                <Card key={r.id}>
+                  <div className="flex items-start gap-3">
+                    <TypeIcon type={r.type} />
+                    <div className="min-w-0 flex-1">
+                      <h2 className="truncate font-bold text-ink">{r.title}</h2>
+                      <p className="text-sm text-slate-500"><strong className="text-ink">{rupiah(r.amount)}</strong> per bulan</p>
+                    </div>
                     <span className="flex gap-3">
                       <Button variant="link" onClick={() => setForm(r)}>Ubah</Button>
                       <Button variant="linkDanger" onClick={() => remove(r)}>Hapus</Button>
                     </span>
-                  )}
-                >
-                  <div className="flex items-center gap-2">
-                    <TypeBadge type={r.type} />
-                    <strong>{rupiah(r.amount)}</strong>
-                    <span className="text-sm text-slate-500">per bulan</span>
                   </div>
-                  <p className={`mt-2 text-sm ${due ? 'font-medium text-rose-600' : 'text-slate-500'}`}>
-                    {due ? 'Perlu dicatat' : 'Berikutnya'}: {tanggal(r.next_date)}
-                  </p>
-                  {due && (
-                    <div className="mt-3 flex gap-2">
-                      <Button disabled={action.busy} onClick={() => handle(r, false)}>Catat</Button>
-                      <Button variant="secondary" disabled={action.busy} onClick={() => handle(r, true)}>Lewati</Button>
-                    </div>
-                  )}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <StatusChip tone={due ? 'warn' : 'idle'}>{due ? 'Perlu dicatat' : 'Berikutnya'}: {tanggal(r.next_date)}</StatusChip>
+                    {due && (
+                      <span className="flex gap-2">
+                        <Button variant="secondary" disabled={action.busy} onClick={() => handle(r, true)}>Lewati</Button>
+                        <Button disabled={action.busy} onClick={() => handle(r, false)}>Catat</Button>
+                      </span>
+                    )}
+                  </div>
                 </Card>
               )
             })}

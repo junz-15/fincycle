@@ -3,7 +3,7 @@ import { useAuth } from '../auth'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction } from '../lib/data'
 import OpeningBalance from '../components/OpeningBalance'
-import { Alert, Button, Card, Field, PageHeader } from '../components/ui'
+import { Alert, Avatar, Button, Card, Field, PageHeader } from '../components/ui'
 
 export default function Profile() {
   const { user, profile, refreshProfile } = useAuth()
@@ -66,6 +66,14 @@ export default function Profile() {
   return (
     <>
       <PageHeader title="Profil" />
+      <div className="mb-4 flex items-center gap-4 rounded-3xl bg-ink p-5 text-white">
+        <Avatar name={profile.name || user.email} className="h-14 w-14 bg-gold! text-lg text-ink!" />
+        <div className="min-w-0">
+          <p className="truncate text-xl font-extrabold">{profile.name || '(tanpa nama)'}</p>
+          <p className="truncate text-sm text-white/70">{user.email}</p>
+        </div>
+        <span className="ml-auto rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">{profile.is_admin ? 'Admin' : 'Pengguna'}</span>
+      </div>
       <Alert type="success">{notice}</Alert>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Informasi akun">
@@ -86,7 +94,8 @@ export default function Profile() {
         </Card>
         {!profile.is_admin && <OpeningBalance />}
         {/* Admin tidak bisa menghapus dirinya supaya web tidak kehilangan pengelola */}
-        {!profile.is_admin && <Card title="Hapus akun" className="lg:col-span-2">
+        {!profile.is_admin && <Card title="Hapus akun" className="border-rose-200 lg:col-span-2">
+          <p className="mb-3 text-sm text-slate-500">Semua transaksi, cicilan, tabungan, dan gambar ikut terhapus permanen.</p>
           <form onSubmit={deleteAccount} className="max-w-sm space-y-3">
             <Alert>{del.error}</Alert>
             <Field label="Masukkan password untuk konfirmasi"><input className="input" type="password" required value={confirmDelete} onChange={(e) => setConfirmDelete(e.target.value)} /></Field>
