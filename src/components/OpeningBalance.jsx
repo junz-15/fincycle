@@ -21,7 +21,7 @@ function Form({ initial }) {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-sm space-y-3">
+    <form onSubmit={submit} className="space-y-3">
       <Alert>{action.error}</Alert>
       <Alert type="success">{saved && 'Saldo awal disimpan.'}</Alert>
       <Field label="Saldo awal (Rp)">
@@ -32,13 +32,13 @@ function Form({ initial }) {
   )
 }
 
-export default function OpeningBalance() {
+export default function OpeningBalance({ className = '' }) {
   const { data, error, loading } = useLoad(async () => ({
     row: unwrap(await supabase.from('opening_balances').select('amount').maybeSingle()),
   }))
 
   return (
-    <Card title="Saldo awal" className="lg:col-span-2">
+    <Card title="Saldo awal" className={className}>
       <p className="mb-3 text-sm text-slate-500">
         Uang yang sudah kamu punya sebelum mulai mencatat. Menambah saldo, tapi tidak dihitung sebagai pemasukan.
       </p>

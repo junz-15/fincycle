@@ -122,7 +122,8 @@ export const TypeIcon = ({ type }) => (
 )
 
 // Inisial nama untuk avatar
-export const Avatar = ({ name, className = 'h-10 w-10 text-sm' }) => {
+export const Avatar = ({ name, src, className = 'h-10 w-10 text-sm' }) => {
+  if (src) return <img src={src} alt="" className={`shrink-0 rounded-full object-cover ${className}`} />
   const initials = (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
   return (
     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-700 ${className}`}>

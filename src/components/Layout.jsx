@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth'
 import { Logo } from './Brand'
 import Icon from './Icons'
+import { Avatar } from './ui'
 
 const MENU = [
   ['/dashboard', 'Dashboard', 'home'],
@@ -22,7 +23,7 @@ const ADMIN_MENU = [
 ]
 
 export default function Layout() {
-  const { profile, signOut } = useAuth()
+  const { profile, user, avatarUrl, signOut } = useAuth()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => setOpen(false), [pathname])
@@ -55,6 +56,13 @@ export default function Layout() {
               {label}
             </NavLink>
           ))}
+          <NavLink to="/profil" onClick={() => setOpen(false)} className="mt-4 flex items-center gap-3 rounded-xl border border-white/10 p-2.5 transition-colors hover:bg-white/5">
+            <Avatar name={profile.name || user.email} src={avatarUrl} className="h-9 w-9 bg-gold! text-xs text-ink!" />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold">{profile.name || 'Tanpa nama'}</span>
+              <span className="block truncate text-xs text-white/60">{user.email}</span>
+            </span>
+          </NavLink>
           <button type="button" onClick={signOut} className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white">
             <Icon name="logout" />
             Keluar

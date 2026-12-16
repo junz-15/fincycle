@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { loadAvatarUrl } from './lib/avatar'
 import { supabase } from './lib/supabase'
 
 const AuthContext = createContext(null)
@@ -29,12 +30,26 @@ export function AuthProvider({ children }) {
     refreshProfile()
   }, [refreshProfile])
 
+  // Foto profil dimuat terpisah: kalau gagal, aplikasi tetap jalan dengan inisial
+  const [avatar, setAvatar] = useState({ id: null, url: null })
+  const refreshAvatar = useCallback(async () => {
+    if (!userId) return
+    const url = await loadAvatarUrl(userId).catch(() => null)
+    setAvatar({ id: userId, url })
+  }, [userId])
+
+  useEffect(() => {
+    refreshAvatar()
+  }, [refreshAvatar])
+
   const value = {
     session,
     user: session?.user ?? null,
     profile: state.id === userId ? state.profile : null,
     profileError: state.id === userId ? state.error : '',
     refreshProfile,
+    avatarUrl: avatar.id === userId ? avatar.url : null,
+    refreshAvatar,
     signOut: () => supabase.auth.signOut(),
   }
 
