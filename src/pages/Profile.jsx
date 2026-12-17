@@ -3,13 +3,14 @@ import { useAuth } from '../auth'
 import { supabase } from '../lib/supabase'
 import { removeAvatar, uploadAvatar } from '../lib/avatar'
 import { unwrap, useAction, useLoad } from '../lib/data'
-import { tanggal, toDateString } from '../lib/format'
+import { rupiah, tanggal, toDateString } from '../lib/format'
 import Icon from '../components/Icons'
 import OpeningBalance from '../components/OpeningBalance'
-import { Alert, Avatar, Button, Card, Field, PageHeader } from '../components/ui'
+import { Alert, Avatar, Button, Field, Modal, PageHeader, PasswordInput } from '../components/ui'
 
 export default function Profile() {
-  const { user, profile, refreshProfile, avatarUrl, refreshAvatar } = useAuth()
+  const { user, profile, refreshProfile, avatarUrl, refreshAvatar, signOut } = useAuth()
+  const [dialog, setDialog] = useState(null) // info | saldo | password | hapus
   const [name, setName] = useState(profile.name)
   const [email, setEmail] = useState(user.email)
   const [password, setPassword] = useState({ current: '', next: '' })
@@ -21,13 +22,15 @@ export default function Profile() {
   const photo = useAction()
   const fileInput = useRef(null)
 
-  const { data: counts } = useLoad(async () => {
+  const { data: counts, reload: reloadCounts } = useLoad(async () => {
     if (profile.is_admin) return null
-    const [tx, goals] = await Promise.all([
+    const [tx, goals, inst, opening] = await Promise.all([
       supabase.from('transactions').select('id', { count: 'exact' }).range(0, 0),
       supabase.from('savings_goals').select('id', { count: 'exact' }).range(0, 0),
+      supabase.from('installments').select('id', { count: 'exact' }).range(0, 0),
+      supabase.from('opening_balances').select('amount').maybeSingle(),
     ])
-    return { tx: tx.count ?? 0, goals: goals.count ?? 0 }
+    return { tx: tx.count ?? 0, goals: goals.count ?? 0, inst: inst.count ?? 0, opening: opening.data?.amount ?? null }
   })
 
   function changePhoto(e) {
@@ -70,6 +73,7 @@ export default function Profile() {
       }
       await refreshProfile()
       setNotice(message)
+      setDialog(null)
     })
   }
 
@@ -81,6 +85,7 @@ export default function Profile() {
       unwrap(await supabase.auth.updateUser({ password: password.next }))
       setPassword({ current: '', next: '' })
       setNotice('Password diganti.')
+      setDialog(null)
     })
   }
 
@@ -95,11 +100,12 @@ export default function Profile() {
         unwrap(await supabase.storage.from('savings').remove(files.map((f) => `${user.id}/${f.name}`)))
       }
       unwrap(await supabase.rpc('delete_my_account'))
-      await supabase.auth.signOut({ scope: 'local' })
+      await signOut({ scope: 'local' })
     })
   }
 
   const joined = tanggal(toDateString(new Date(profile.created_at)))
+  const close = () => setDialog(null)
 
   return (
     <>
@@ -107,90 +113,131 @@ export default function Profile() {
       <Alert type="success">{notice}</Alert>
       <Alert>{photo.error}</Alert>
 
-      <div className="stagger grid gap-3 md:gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-[360px_1fr]">
         {/* Kartu identitas */}
-        <div className="relative overflow-hidden rounded-3xl bg-ink p-5 text-white md:p-7 lg:col-span-3">
-          <div aria-hidden="true" className="glow pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-brand-500/40 blur-3xl" />
-          <div className="relative flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+        <div className="page-in relative overflow-hidden rounded-[2rem] bg-ink text-white lg:sticky lg:top-8">
+          <div aria-hidden="true" className="h-28 bg-[radial-gradient(circle_at_20%_20%,var(--color-brand-500),transparent_60%),radial-gradient(circle_at_90%_10%,rgb(242_184_75/0.45),transparent_50%)]" />
+          <div aria-hidden="true" className="glow absolute top-24 -left-20 h-56 w-56 rounded-full bg-brand-500/25 blur-3xl" />
+          <div className="relative -mt-14 flex flex-col items-center px-5 pb-6 text-center">
             <div className="relative">
               <Avatar
                 name={profile.name || user.email}
                 src={avatarUrl}
-                className={`h-28 w-28 bg-gold! text-3xl text-ink! ring-4 ring-white/15 transition-opacity ${photo.busy ? 'opacity-50' : ''}`}
+                className={`h-28 w-28 bg-gold! text-3xl text-ink! ring-[6px] ring-ink transition-opacity ${photo.busy ? 'opacity-50' : ''}`}
               />
               <button
                 type="button"
                 onClick={() => fileInput.current.click()}
                 disabled={photo.busy}
                 aria-label="Ganti foto profil"
-                className="absolute -right-1 -bottom-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gold text-ink shadow-lg ring-4 ring-ink transition hover:scale-105 active:scale-95 disabled:cursor-wait"
+                className="absolute right-0 bottom-0 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gold text-ink shadow-lg ring-4 ring-ink transition hover:scale-110 active:scale-95 disabled:cursor-wait"
               >
                 <Icon name={photo.busy ? 'clock' : 'camera'} className="h-5 w-5" />
               </button>
               <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={changePhoto} aria-label="Pilih foto profil" />
             </div>
-            <div className="min-w-0 flex-1">
-              <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">{profile.is_admin ? 'Admin' : 'Pengguna'}</span>
-              <p className="mt-2 truncate text-2xl font-extrabold md:text-3xl">{profile.name || 'Tanpa nama'}</p>
-              <p className="truncate text-white/70">{user.email}</p>
-              <p className="mt-1 text-sm text-white/60">Bergabung sejak {joined}</p>
-              {avatarUrl && (
-                <button type="button" onClick={deletePhoto} disabled={photo.busy} className="mt-2 cursor-pointer text-sm text-white/70 underline hover:text-white">
-                  Hapus foto
-                </button>
-              )}
+            <p className="mt-3 max-w-full truncate text-2xl font-extrabold">{profile.name || 'Tanpa nama'}</p>
+            <p className="max-w-full truncate text-sm text-white/65">{user.email}</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs font-semibold">
+              <span className="rounded-full bg-gold px-3 py-1 text-ink">{profile.is_admin ? 'Admin' : 'Pengguna'}</span>
+              <span className="rounded-full bg-white/10 px-3 py-1">Sejak {joined}</span>
             </div>
             {counts && (
-              <dl className="grid w-full grid-cols-2 gap-3 sm:w-auto">
-                <div className="rounded-2xl bg-white/[0.07] px-5 py-3">
-                  <dt className="text-xs text-white/60">Transaksi</dt>
-                  <dd className="text-2xl font-extrabold">{counts.tx}</dd>
-                </div>
-                <div className="rounded-2xl bg-white/[0.07] px-5 py-3">
-                  <dt className="text-xs text-white/60">Tabungan</dt>
-                  <dd className="text-2xl font-extrabold">{counts.goals}</dd>
-                </div>
+              <dl className="mt-5 grid w-full grid-cols-3 divide-x divide-white/10 rounded-2xl bg-white/[0.07] py-3">
+                {[['Transaksi', counts.tx], ['Tabungan', counts.goals], ['Cicilan', counts.inst]].map(([label, n]) => (
+                  <div key={label}>
+                    <dd className="text-xl font-extrabold">{n}</dd>
+                    <dt className="text-[11px] text-white/60">{label}</dt>
+                  </div>
+                ))}
               </dl>
             )}
           </div>
         </div>
 
-        <Card title="Informasi akun" className={profile.is_admin ? 'lg:col-span-3' : 'lg:col-span-2'}>
+        {/* Daftar pengaturan */}
+        <div className="stagger space-y-4">
+          <Group title="Akun">
+            <Row icon="user" tint="bg-brand-50 text-brand-600" label="Nama & email" value={profile.name || user.email} onClick={() => setDialog('info')} />
+            <Row icon="camera" tint="bg-violet-50 text-violet-600" label="Foto profil" value={avatarUrl ? 'Ganti foto' : 'Belum ada foto'} onClick={() => fileInput.current.click()} />
+            {avatarUrl && <Row icon="trash" tint="bg-slate-100 text-slate-500" label="Hapus foto" onClick={deletePhoto} />}
+          </Group>
+
+          {!profile.is_admin && (
+            <Group title="Keuangan">
+              <Row icon="wallet" tint="bg-emerald-50 text-emerald-700" label="Saldo awal" value={counts?.opening != null ? rupiah(counts.opening) : 'Belum diatur'} onClick={() => setDialog('saldo')} />
+            </Group>
+          )}
+
+          <Group title="Keamanan">
+            <Row icon="lock" tint="bg-amber-50 text-amber-600" label="Ganti password" onClick={() => setDialog('password')} />
+          </Group>
+
+          <Group title="Lainnya">
+            <Row icon="logout" tint="bg-slate-100 text-slate-600" label="Keluar" onClick={() => signOut()} />
+            {/* Admin tidak bisa menghapus dirinya supaya web tidak kehilangan pengelola */}
+            {!profile.is_admin && <Row icon="trash" tint="bg-rose-50 text-rose-600" label="Hapus akun" danger onClick={() => setDialog('hapus')} />}
+          </Group>
+        </div>
+      </div>
+
+      {dialog === 'info' && (
+        <Modal title="Nama & email" onClose={close}>
           <form onSubmit={saveInfo} className="space-y-3">
             <Alert>{info.error}</Alert>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Nama"><input className="input" required value={name} onChange={(e) => setName(e.target.value)} /></Field>
-              <Field label="Email"><input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-            </div>
-            <Button type="submit" disabled={info.busy}>Simpan</Button>
+            <Field label="Nama"><input className="input" required value={name} onChange={(e) => setName(e.target.value)} /></Field>
+            <Field label="Email"><input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+            <Button type="submit" className="w-full" disabled={info.busy}>Simpan</Button>
           </form>
-        </Card>
+        </Modal>
+      )}
 
-        {!profile.is_admin && <OpeningBalance />}
+      {dialog === 'saldo' && (
+        <Modal title="Saldo awal" onClose={close}>
+          <OpeningBalance onSaved={reloadCounts} />
+        </Modal>
+      )}
 
-        <Card title="Ganti password" className={profile.is_admin ? 'lg:col-span-3' : 'lg:col-span-2'}>
+      {dialog === 'password' && (
+        <Modal title="Ganti password" onClose={close}>
           <form onSubmit={savePassword} className="space-y-3">
             <Alert>{pass.error}</Alert>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Password saat ini"><input className="input" type="password" required autoComplete="current-password" value={password.current} onChange={(e) => setPassword((p) => ({ ...p, current: e.target.value }))} /></Field>
-              <Field label="Password baru"><input className="input" type="password" required minLength={8} autoComplete="new-password" value={password.next} onChange={(e) => setPassword((p) => ({ ...p, next: e.target.value }))} /></Field>
-            </div>
-            <Button type="submit" disabled={pass.busy}>Ganti</Button>
+            <Field label="Password saat ini"><PasswordInput required autoComplete="current-password" value={password.current} onChange={(e) => setPassword((p) => ({ ...p, current: e.target.value }))} /></Field>
+            <Field label="Password baru"><PasswordInput required minLength={8} autoComplete="new-password" value={password.next} onChange={(e) => setPassword((p) => ({ ...p, next: e.target.value }))} /></Field>
+            <Button type="submit" className="w-full" disabled={pass.busy}>Ganti</Button>
           </form>
-        </Card>
+        </Modal>
+      )}
 
-        {/* Admin tidak bisa menghapus dirinya supaya web tidak kehilangan pengelola */}
-        {!profile.is_admin && (
-          <Card title="Hapus akun" className="border-rose-200 bg-rose-50/40">
-            <p className="mb-3 text-sm text-slate-600">Semua transaksi, cicilan, tabungan, dan foto ikut terhapus permanen.</p>
-            <form onSubmit={deleteAccount} className="space-y-3">
-              <Alert>{del.error}</Alert>
-              <Field label="Masukkan password untuk konfirmasi"><input className="input" type="password" required value={confirmDelete} onChange={(e) => setConfirmDelete(e.target.value)} /></Field>
-              <Button type="submit" variant="danger" disabled={del.busy}>Hapus akun saya</Button>
-            </form>
-          </Card>
-        )}
-      </div>
+      {dialog === 'hapus' && (
+        <Modal title="Hapus akun" onClose={close}>
+          <div className="mb-4 flex gap-3 rounded-2xl bg-rose-50 p-3.5 text-sm text-rose-800">
+            <Icon name="alert" className="mt-0.5 h-5 w-5" />
+            Semua transaksi, cicilan, tabungan, dan foto ikut terhapus permanen. Ini tidak bisa dibatalkan.
+          </div>
+          <form onSubmit={deleteAccount} className="space-y-3">
+            <Alert>{del.error}</Alert>
+            <Field label="Masukkan password untuk konfirmasi"><PasswordInput required value={confirmDelete} onChange={(e) => setConfirmDelete(e.target.value)} /></Field>
+            <Button type="submit" variant="danger" className="w-full" disabled={del.busy}>Hapus akun saya</Button>
+          </form>
+        </Modal>
+      )}
     </>
   )
 }
+
+const Group = ({ title, children }) => (
+  <section>
+    <h2 className="mb-2 px-1 text-sm font-semibold text-slate-500">{title}</h2>
+    <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white">{children}</div>
+  </section>
+)
+
+const Row = ({ icon, tint, label, value, danger, onClick }) => (
+  <button type="button" onClick={onClick} className="group flex w-full cursor-pointer items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 active:bg-slate-100">
+    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tint}`}><Icon name={icon} /></span>
+    <span className={`flex-1 font-semibold ${danger ? 'text-rose-600' : 'text-ink'}`}>{label}</span>
+    {value && <span className="max-w-[45%] truncate text-sm text-slate-500">{value}</span>}
+    <Icon name="chevronRight" className="h-4 w-4 text-slate-300 transition-transform group-hover:translate-x-0.5" />
+  </button>
+)

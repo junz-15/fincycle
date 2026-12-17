@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { today } from '../lib/format'
+import Icon from './Icons'
 import { Alert, Button, Field } from './ui'
 
 // Tambah atau ubah pemasukan/pengeluaran. Cicilan dikelola di halaman Cicilan.
@@ -41,17 +42,23 @@ export default function TransactionForm({ initial, defaultType = 'pengeluaran', 
   return (
     <form onSubmit={submit} className="space-y-3">
       <Alert>{error}</Alert>
-      <Field label="Jenis">
-        <select className="input" value={form.type} onChange={set('type')}>
-          <option value="pengeluaran">Pengeluaran</option>
-          <option value="pemasukan">Pemasukan</option>
-        </select>
-      </Field>
+      <div role="radiogroup" aria-label="Jenis" className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1">
+        {[['pengeluaran', 'Pengeluaran', 'out'], ['pemasukan', 'Pemasukan', 'in']].map(([value, label, icon]) => (
+          <label key={value} className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition ${form.type === value ? (value === 'pemasukan' ? 'bg-white text-emerald-700 shadow-sm' : 'bg-white text-rose-700 shadow-sm') : 'text-slate-500 hover:text-slate-700'}`}>
+            <input type="radio" name="jenis" value={value} checked={form.type === value} onChange={set('type')} className="sr-only" />
+            <Icon name={icon} className="h-4 w-4" />
+            {label}
+          </label>
+        ))}
+      </div>
       <Field label="Judul">
         <input className="input" required maxLength={255} value={form.title} onChange={set('title')} />
       </Field>
       <Field label="Jumlah (Rp)">
-        <input className="input" type="number" required min="1" step="1" value={form.amount} onChange={set('amount')} />
+        <div className="relative">
+          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg font-bold text-slate-400">Rp</span>
+          <input className="input py-3! pl-11! text-xl! font-extrabold text-ink" type="number" inputMode="numeric" required min="1" step="1" placeholder="0" value={form.amount} onChange={set('amount')} />
+        </div>
       </Field>
       <Field label="Kategori">
         <select className="input" value={form.category_id} onChange={set('category_id')}>

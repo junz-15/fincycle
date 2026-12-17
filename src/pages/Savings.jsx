@@ -5,7 +5,9 @@ import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { estimateSaving, rupiah, today } from '../lib/format'
 import Icon from '../components/Icons'
-import { Alert, Button, Card, Empty, Field, Loading, Modal, PageHeader, Progress, StatusChip } from '../components/ui'
+import { CycleRing } from '../components/Brand'
+import Money from '../components/Money'
+import { Alert, Button, Field, Loading, Modal, PageHeader, Progress } from '../components/ui'
 
 const MAX_IMAGE = 2 * 1024 * 1024
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
@@ -88,6 +90,10 @@ export default function Savings() {
   const { data, error, loading, reload } = useLoad(async () =>
     withImageUrls(unwrap(await supabase.from('savings_status').select('*').order('created_at', { ascending: false }))))
 
+  const saved = data?.reduce((s, g) => s + Number(g.saved), 0) ?? 0
+  const target = data?.reduce((s, g) => s + Number(g.target), 0) ?? 0
+  const reached = data?.filter((g) => g.saved >= g.target).length ?? 0
+
   return (
     <>
       <PageHeader title="Tabungan">
@@ -95,30 +101,66 @@ export default function Savings() {
       </PageHeader>
       <Alert>{error}</Alert>
       {loading && !data && <Loading />}
-      {data && !data.length && <Card><Empty>Belum ada tabungan.</Empty></Card>}
+
+      {data?.length > 0 && (
+        <div className="page-in relative mb-5 flex items-center gap-5 overflow-hidden rounded-[2rem] bg-ink p-5 text-white md:p-7">
+          <div aria-hidden="true" className="glow absolute -top-20 -right-16 h-64 w-64 rounded-full bg-gold/25 blur-3xl" />
+          <CycleRing progress={saved / target} size={104} stroke={10}>
+            <span className="text-xl font-extrabold">{Math.min(100, Math.floor((saved / target) * 100))}%</span>
+          </CycleRing>
+          <div className="relative min-w-0">
+            <p className="text-sm text-white/70">Total terkumpul</p>
+            <p className="text-3xl font-extrabold"><Money value={saved} /></p>
+            <p className="mt-1 text-sm text-white/60">dari {rupiah(target)} · {reached} dari {data.length} tercapai</p>
+          </div>
+        </div>
+      )}
+
+      {data && !data.length && (
+        <div className="page-in flex flex-col items-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-white px-6 py-12 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gold/20 text-amber-600"><Icon name="target" className="h-8 w-8" /></span>
+          <p className="mt-4 text-lg font-bold text-ink">Belum ada tabungan.</p>
+          <p className="mt-1 max-w-xs text-sm text-slate-500">Buat target pertama, misalnya laptop baru atau dana darurat.</p>
+          <Button className="mt-5" onClick={() => setAdding(true)}>Buat tabungan</Button>
+        </div>
+      )}
 
       <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {data?.map((g) => (
-          <Link key={g.id} to={`/tabungan/${g.id}`} className="tile-link group block overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
-            {g.image_url
-              ? <img src={g.image_url} alt={g.name} className="h-36 w-full object-cover" />
-              : <div className="flex h-36 items-center justify-center bg-brand-50 text-brand-300"><Icon name="target" className="h-12 w-12" /></div>}
-            <div className="p-4">
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="font-bold text-ink">{g.name}</h2>
-                <span className="text-lg font-extrabold text-brand-600">{Math.min(100, Math.floor((g.saved / g.target) * 100))}%</span>
+        {data?.map((g) => {
+          const percent = Math.min(100, Math.floor((g.saved / g.target) * 100))
+          const done = g.saved >= g.target
+          return (
+            <Link key={g.id} to={`/tabungan/${g.id}`} className="tile-link group block overflow-hidden rounded-3xl border border-slate-200/80 bg-white">
+              <div className="relative h-40 overflow-hidden bg-ink">
+                {g.image_url
+                  ? <img src={g.image_url} alt={g.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  : <div aria-hidden="true" className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,var(--color-brand-500),transparent_65%)] text-white/30"><Icon name="target" className="h-14 w-14" /></div>}
+                <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent" />
+                <span className={`absolute top-3 right-3 rounded-full px-2.5 py-1 text-xs font-bold backdrop-blur-md ${done ? 'bg-emerald-500 text-white' : 'bg-white/85 text-ink'}`}>
+                  {done ? 'Tercapai' : `${percent}%`}
+                </span>
+                <h2 className="absolute right-4 bottom-3 left-4 truncate text-lg font-extrabold text-white">{g.name}</h2>
               </div>
-              <p className="text-sm text-slate-500">{rupiah(g.saved)} dari {rupiah(g.target)}</p>
-              <div className="my-3"><Progress value={g.saved} max={g.target} tone={g.saved >= g.target ? 'bg-emerald-600' : 'bg-brand-600'} /></div>
-              <div className="flex items-center justify-between gap-2">
-                {estimateSaving(g).done
-                  ? <StatusChip tone="good">Target tercapai</StatusChip>
-                  : <span className="text-xs text-slate-500">{estimateSaving(g).text}</span>}
-                <span className="text-sm font-semibold text-brand-600 group-hover:underline">Lihat detail</span>
+              <div className="p-4">
+                <div className="flex items-baseline justify-between gap-2 text-sm">
+                  <span className="font-bold text-ink">{rupiah(g.saved)}</span>
+                  <span className="text-slate-500">dari {rupiah(g.target)}</span>
+                </div>
+                <div className="my-3"><Progress value={g.saved} max={g.target} tone={done ? 'bg-emerald-600' : 'bg-brand-600'} /></div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-1.5 truncate text-xs text-slate-500">
+                    <Icon name="clock" className="h-3.5 w-3.5 shrink-0" />
+                    {estimateSaving(g).text}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-600">
+                    Lihat detail
+                    <Icon name="chevronRight" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
               </div>
-            </div>
-          </Link>
-        ))}
+            </Link>
+          )
+        })}
       </div>
 
       {adding && (

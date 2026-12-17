@@ -8,6 +8,29 @@ export function Logo({ className = 'h-8 w-8' }) {
   )
 }
 
+// Logo yang berputar, dipakai sebagai animasi loading
+export function LogoLoader({ size = 48, label = 'Memuat...', className = '' }) {
+  return (
+    <div role="status" className={`flex flex-col items-center gap-3 ${className}`}>
+      <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" className="logo-spin" fill="none" strokeWidth="4" strokeLinecap="round">
+        <path d="M6 19.5A10.5 10.5 0 0122.8 7.7" stroke="var(--color-brand-600)" pathLength="100" />
+        <path d="M26 12.5A10.5 10.5 0 019.2 24.3" stroke="var(--color-gold)" pathLength="100" />
+      </svg>
+      {label && <span className="text-sm font-medium text-slate-500">{label}</span>}
+    </div>
+  )
+}
+
+// Layar penuh saat aplikasi pertama dibuka
+export function Splash() {
+  return (
+    <div className="fade-in fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-paper">
+      <LogoLoader size={72} label="" />
+      <p className="text-2xl font-extrabold tracking-tight text-ink">FinCycle</p>
+    </div>
+  )
+}
+
 // Cincin siklus bulan: bagian terisi = waktu yang sudah lewat
 export function CycleRing({ progress, size = 150, stroke = 12, children, track = 'rgba(255,255,255,0.14)', color = 'var(--color-gold)' }) {
   const radius = (size - stroke) / 2

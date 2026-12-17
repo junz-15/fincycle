@@ -74,7 +74,7 @@ export default function Reports() {
       )}
 
       <Card title={`${rows.length} transaksi`} className="mt-4">
-        {loading && !data ? <Loading /> : <TransactionList rows={rows} emptyText="Tidak ada data untuk filter ini." />}
+        {loading && !data ? <Loading /> : <TransactionList rows={rows} grouped emptyText="Tidak ada data untuk filter ini." />}
       </Card>
     </>
   )

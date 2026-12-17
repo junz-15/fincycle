@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { TYPE_COLOR, TYPE_LABEL } from '../lib/format'
+import { LogoLoader } from './Brand'
 import Icon from './Icons'
 
 export function Button({ variant = 'primary', className = '', type = 'button', ...props }) {
@@ -38,6 +39,30 @@ export const PageHeader = ({ title, children }) => (
   </div>
 )
 
+export const IconInput = ({ icon, children, end }) => (
+  <div className="relative">
+    <Icon name={icon} className="pointer-events-none absolute top-1/2 left-3.5 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
+    {children}
+    {end && <div className="absolute top-1/2 right-2 -translate-y-1/2">{end}</div>}
+  </div>
+)
+
+export function PasswordInput(props) {
+  const [show, setShow] = useState(false)
+  return (
+    <IconInput
+      icon="lock"
+      end={(
+        <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Sembunyikan sandi' : 'Tampilkan sandi'} className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <Icon name={show ? 'eyeOff' : 'eye'} className="h-[18px] w-[18px]" />
+        </button>
+      )}
+    >
+      <input {...props} type={show ? 'text' : 'password'} className="input py-3! pr-11! pl-10!" />
+    </IconInput>
+  )
+}
+
 export const Field = ({ label, children }) => (
   <label className="block">
     <span className="mb-1 block text-sm font-medium text-slate-600">{label}</span>
@@ -60,19 +85,7 @@ export function Alert({ type = 'error', children }) {
   )
 }
 
-const Spinner = () => (
-  <svg viewBox="0 0 32 32" aria-hidden="true" className="ring-spin mx-auto mb-3 h-9 w-9" fill="none" strokeWidth="3.5" strokeLinecap="round">
-    <circle cx="16" cy="16" r="12" className="stroke-slate-200" />
-    <path d="M16 4a12 12 0 0112 12" className="stroke-brand-600" />
-  </svg>
-)
-
-export const Loading = () => (
-  <div className="fade-in py-10 text-center text-sm text-slate-500">
-    <Spinner />
-    <p>Memuat...</p>
-  </div>
-)
+export const Loading = () => <LogoLoader className="fade-in py-12" />
 
 export const Empty = ({ children }) => (
   <div className="py-8 text-center text-sm text-slate-500">
@@ -152,16 +165,22 @@ export function Modal({ title, onClose, children }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
   }, [onClose])
 
   return (
-    <div className="fade-in fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
-      <div role="dialog" aria-label={title} className="pop-in max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Tutup" className="cursor-pointer text-2xl leading-none text-slate-400">
-            &times;
+    <div className="fade-in fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+      <button type="button" aria-label="Tutup latar" tabIndex={-1} className="absolute inset-0 h-full w-full cursor-default bg-ink/60 backdrop-blur-sm" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label={title} className="sheet-in relative max-h-[92vh] w-full overflow-y-auto rounded-t-[1.75rem] bg-white p-5 pb-8 shadow-2xl sm:max-w-md sm:rounded-3xl sm:pb-6">
+        <span aria-hidden="true" className="mx-auto -mt-1 mb-3 block h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-lg font-extrabold text-ink">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Tutup" className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
+            <Icon name="close" className="h-5 w-5" />
           </button>
         </div>
         {children}

@@ -7,10 +7,15 @@ export const useAuth = () => useContext(AuthContext)
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(undefined) // undefined = masih dicek
+  // true kalau user sendiri yang menekan Keluar: diarahkan ke beranda, bukan halaman masuk
+  const [leftOnPurpose, setLeftOnPurpose] = useState(false)
   const [state, setState] = useState({ id: null, profile: null, error: '' })
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => {
+      setSession(s)
+      if (s) setLeftOnPurpose(false)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -50,7 +55,11 @@ export function AuthProvider({ children }) {
     refreshProfile,
     avatarUrl: avatar.id === userId ? avatar.url : null,
     refreshAvatar,
-    signOut: () => supabase.auth.signOut(),
+    leftOnPurpose,
+    signOut: (options) => {
+      setLeftOnPurpose(true)
+      return supabase.auth.signOut(options)
+    },
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

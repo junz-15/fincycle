@@ -2,10 +2,9 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { rupiah, tanggal, today } from '../lib/format'
-import { CycleRing } from '../components/Brand'
 import Icon from '../components/Icons'
 import Money from '../components/Money'
-import { Alert, Button, Card, Empty, Field, Loading, Modal, PageHeader, StatusChip } from '../components/ui'
+import { Alert, Button, Field, Loading, Modal, PageHeader } from '../components/ui'
 
 function AddForm({ onSaved }) {
   const [form, setForm] = useState({
@@ -112,47 +111,88 @@ export default function Installments() {
 
       {loading && !data ? <Loading /> : (
         <>
-          {data?.length > 0 && (
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-ink p-5 text-white md:p-6">
-              <div>
-                <p className="text-sm text-white/70">Total sisa cicilan</p>
-                <p className="mt-1 text-3xl font-extrabold"><Money value={data.reduce((s, c) => s + Number(c.remaining), 0)} /></p>
+          {data?.length > 0 && (() => {
+            const total = data.reduce((t, c) => t + Number(c.price), 0)
+            const paid = data.reduce((t, c) => t + Number(c.paid), 0)
+            return (
+              <div className="page-in relative mb-5 overflow-hidden rounded-[2rem] bg-ink p-5 text-white md:p-7">
+                <div aria-hidden="true" className="glow absolute -top-24 -right-16 h-64 w-64 rounded-full bg-brand-500/40 blur-3xl" />
+                <div className="relative flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <p className="text-sm text-white/70">Total sisa cicilan</p>
+                    <p className="mt-1 text-3xl font-extrabold md:text-4xl"><Money value={data.reduce((t, c) => t + Number(c.remaining), 0)} /></p>
+                  </div>
+                  <div className="flex gap-2 text-xs font-semibold">
+                    <span className="rounded-full bg-white/10 px-3 py-1.5">{data.filter((c) => c.remaining > 0).length} berjalan</span>
+                    <span className="rounded-full bg-emerald-500/25 px-3 py-1.5 text-emerald-200">{data.filter((c) => c.remaining <= 0).length} lunas</span>
+                  </div>
+                </div>
+                <div className="relative mt-5 h-2.5 overflow-hidden rounded-full bg-white/10">
+                  <div className="grow-x h-full rounded-full bg-gold" style={{ width: `${(paid / total) * 100}%` }} />
+                </div>
+                <p className="relative mt-2 text-xs text-white/60">{rupiah(paid)} sudah dibayar dari {rupiah(total)}</p>
               </div>
-              <p className="text-sm text-white/70">
-                {data.filter((c) => c.remaining > 0).length} berjalan · {data.filter((c) => c.remaining <= 0).length} lunas
-              </p>
+            )
+          })()}
+
+          {!data?.length && (
+            <div className="page-in flex flex-col items-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-white px-6 py-12 text-center">
+              <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-indigo-50 text-indigo-600"><Icon name="card" className="h-8 w-8" /></span>
+              <p className="mt-4 text-lg font-bold text-ink">Belum ada cicilan.</p>
+              <p className="mt-1 max-w-xs text-sm text-slate-500">Tambahkan barang yang sedang kamu cicil supaya jatuh temponya terpantau.</p>
             </div>
           )}
-          {!data?.length && <Card><Empty>Belum ada cicilan. Tambahkan barang yang sedang kamu cicil.</Empty></Card>}
-          <div className="stagger grid gap-4 sm:grid-cols-2">
+
+          <div className="stagger grid gap-4 md:grid-cols-2">
             {data?.map((c) => {
               const lunas = c.remaining <= 0
               const late = !lunas && c.next_due_date < today()
               return (
-                <Card key={c.id}>
-                  <div className="flex gap-4">
-                    <CycleRing progress={c.paid / c.price} size={84} stroke={8} track="#e8edf3" color={lunas ? 'var(--color-emerald-600)' : 'var(--color-brand-600)'}>
-                      <span className="text-lg leading-none font-extrabold text-ink">{c.paid_count}</span>
-                      <span className="text-[11px] text-slate-500">dari {c.tenor}</span>
-                    </CycleRing>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <h2 className="truncate font-bold text-ink">{c.item_name}</h2>
-                        <Button variant="linkDanger" onClick={() => remove(c)}>Hapus</Button>
-                      </div>
-                      <p className="text-sm text-slate-500">
-                        Harga {rupiah(c.price)} · {c.tenor} bulan · sudah {c.paid_count}x bayar
-                      </p>
-                      <p className="mt-2 text-sm">Sisa <strong className="text-ink">{rupiah(c.remaining)}</strong></p>
+                <article key={c.id} className={`relative overflow-hidden rounded-[1.75rem] p-5 text-white shadow-lg ${lunas ? 'bg-linear-to-br from-emerald-700 to-teal-800 shadow-emerald-900/20' : 'bg-linear-to-br from-ink via-brand-700 to-brand-600 shadow-brand-900/20'}`}>
+                  <div aria-hidden="true" className="absolute -right-10 -bottom-16 h-48 w-48 rounded-full border-[18px] border-white/[0.06]" />
+                  <div aria-hidden="true" className="absolute -top-8 right-16 h-24 w-24 rounded-full border-[10px] border-white/[0.05]" />
+                  <div className="relative flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs text-white/60">Cicilan</p>
+                      <h2 className="truncate text-xl font-extrabold">{c.item_name}</h2>
                     </div>
+                    <button type="button" aria-label="Hapus" onClick={() => remove(c)} className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white/10 text-white/80 transition hover:bg-rose-600 hover:text-white">
+                      <Icon name="trash" className="h-4 w-4" />
+                    </button>
                   </div>
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                    {lunas
-                      ? <StatusChip tone="good">Lunas</StatusChip>
-                      : <StatusChip tone={late ? 'bad' : 'idle'}>{late ? 'Terlambat' : 'Jatuh tempo'} {tanggal(c.next_due_date)}</StatusChip>}
-                    {!lunas && <Button onClick={() => setPaying(c)}>Bayar</Button>}
+
+                  <p className="relative mt-4 text-xs text-white/60">Sisa</p>
+                  <p className="relative text-2xl font-extrabold tracking-tight">{rupiah(c.remaining)}</p>
+
+                  {/* Satu ruas per bulan cicilan */}
+                  <div className="relative mt-4 flex gap-1" aria-hidden="true">
+                    {c.tenor <= 36
+                      ? Array.from({ length: c.tenor }, (_, i) => (
+                        <span key={i} className={`h-1.5 flex-1 rounded-full ${i < c.paid_count ? 'bg-gold' : 'bg-white/15'}`} style={{ transition: `background-color 0.3s ${i * 0.04}s` }} />
+                      ))
+                      : <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15"><span className="block h-full rounded-full bg-gold" style={{ width: `${(c.paid / c.price) * 100}%` }} /></span>}
                   </div>
-                </Card>
+                  <p className="relative mt-2 text-xs text-white/70">
+                    Harga {rupiah(c.price)} · {c.tenor} bulan · sudah {c.paid_count}x bayar
+                  </p>
+
+                  <div className="relative mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+                    {lunas ? (
+                      <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold">
+                        <Icon name="check" className="h-4 w-4" />
+                        <span>Lunas</span>
+                      </span>
+                    ) : (
+                      <span className={`flex items-center gap-1.5 text-sm ${late ? 'font-bold text-rose-200' : 'text-white/80'}`}>
+                        <Icon name={late ? 'alert' : 'clock'} className="h-4 w-4" />
+                        {late ? 'Terlambat' : 'Jatuh tempo'} {tanggal(c.next_due_date)}
+                      </span>
+                    )}
+                    {!lunas && (
+                      <Button onClick={() => setPaying(c)} className="bg-gold! text-ink! hover:brightness-105">Bayar</Button>
+                    )}
+                  </div>
+                </article>
               )
             })}
           </div>
