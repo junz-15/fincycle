@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../auth'
 import { CycleRing, HeroSeal, Logo, Stamp } from '../components/Brand'
 import Icon from '../components/Icons'
+import { ModeToggle } from '../components/ThemePicker'
 
 export const FEATURES = [
   ['Transaksi & Kategori', 'Catat pemasukan dan pengeluaran, lalu cari dan saring dengan mudah.'],
@@ -25,6 +26,7 @@ export const PublicHeader = () => {
         FinCycle
       </Link>
       <nav className="flex items-center gap-3 text-sm font-semibold sm:gap-5">
+        <ModeToggle className="text-slate-600 hover:bg-slate-100" />
         <Link to="/tentang" className="hover:text-brand-600">Tentang Kami</Link>
         {session ? (
           <Link to="/dashboard" className="rounded-[10px] bg-brand-600 px-4 py-2 text-white transition hover:bg-brand-700">Dashboard</Link>
@@ -135,7 +137,7 @@ export default function Landing() {
             </Tile>
             <Tile className="col-span-2" title="Cicilan" text="Sisa dan jatuh tempo berikutnya, tanpa hitung manual.">
               <div className="mt-4 flex items-center gap-3">
-                <CycleRing progress={4 / 6} size={56} stroke={6} track="rgb(21 19 43 / 0.08)" color="var(--color-brand-600)">
+                <CycleRing progress={4 / 6} size={56} stroke={6} track="var(--track)" color="var(--color-brand-600)">
                   <span className="text-xs font-bold text-ink">4/6</span>
                 </CycleRing>
                 <span className="text-sm text-slate-600">HP baru · sisa Rp 800.000</span>

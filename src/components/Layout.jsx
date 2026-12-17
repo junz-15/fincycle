@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth'
 import { Logo } from './Brand'
 import Icon from './Icons'
+import { ModeToggle, ThemeDialog } from './ThemePicker'
 import { Avatar } from './ui'
 
 const MENU = [
@@ -56,6 +57,7 @@ const Burger = ({ open }) => (
 export default function Layout() {
   const { profile, user, avatarUrl, signOut } = useAuth()
   const [open, setOpen] = useState(false)
+  const [themeOpen, setThemeOpen] = useState(false)
   const { pathname } = useLocation()
   const desktop = useDesktop()
   useEffect(() => setOpen(false), [pathname])
@@ -120,6 +122,10 @@ export default function Layout() {
                 <span className="block truncate text-xs text-white/60">{user.email}</span>
               </span>
             </NavLink>
+            <button type="button" onClick={() => setThemeOpen(true)} className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white">
+              <Icon name="palette" />
+              Tampilan
+            </button>
             <button type="button" onClick={leave} className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white">
               <Icon name="logout" />
               Keluar
@@ -136,9 +142,12 @@ export default function Layout() {
                 <div aria-hidden="true" className="glow absolute -top-16 -right-16 h-48 w-48 rounded-full bg-brand-500/40 blur-3xl" />
                 <div className="relative flex items-start justify-between">
                   <Avatar name={profile.name || user.email} src={avatarUrl} className="h-16 w-16 bg-gold! text-xl text-night! ring-4 ring-white/10" />
-                  <button type="button" aria-label="Tutup" onClick={() => setOpen(false)} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-white/10 hover:bg-white/15">
-                    <Burger open />
-                  </button>
+                  <span className="flex gap-2">
+                    <ModeToggle className="bg-white/10 hover:bg-white/15" />
+                    <button type="button" aria-label="Tutup" onClick={() => setOpen(false)} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-white/10 hover:bg-white/15">
+                      <Burger open />
+                    </button>
+                  </span>
                 </div>
                 <p className="relative mt-3 truncate text-lg font-extrabold">{name}</p>
                 <p className="relative truncate text-sm text-white/60">{user.email}</p>
@@ -167,6 +176,11 @@ export default function Layout() {
               </div>
 
               <div className="mt-auto space-y-2 p-4 pt-6">
+                <button type="button" onClick={() => { setOpen(false); setThemeOpen(true) }} className="flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-surface p-3.5 text-left text-sm font-semibold text-ink">
+                  <Icon name="palette" className="h-5 w-5 text-brand-600" />
+                  Tampilan
+                  <Icon name="chevronRight" className="ml-auto h-4 w-4 text-slate-400" />
+                </button>
                 <NavLink to="/profil" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl bg-surface p-3.5 text-sm font-semibold text-ink">
                   <Icon name="user" className="h-5 w-5 text-brand-600" />
                   Profil
@@ -198,6 +212,7 @@ export default function Layout() {
           ))}
         </nav>
       )}
+      {themeOpen && <ThemeDialog onClose={() => setThemeOpen(false)} />}
       <main className={`min-w-0 flex-1 p-4 md:p-8 ${profile.is_admin ? '' : 'pb-28 md:pb-8'}`}>
         <div key={pathname} className="page-in mx-auto max-w-5xl">
           <Outlet />

@@ -7,12 +7,15 @@ import { rupiah, tanggal, toDateString } from '../lib/format'
 import { HeroSeal } from '../components/Brand'
 import Icon from '../components/Icons'
 import OpeningBalance from '../components/OpeningBalance'
+import { ThemeDialog } from '../components/ThemePicker'
+import { ACCENTS, MODES, useTheme } from '../lib/theme'
 import { Alert, Avatar, Button, Field, Modal, PageHeader, PasswordInput } from '../components/ui'
 
 export default function Profile() {
   const { user, profile, refreshProfile, avatarUrl, refreshAvatar, signOut } = useAuth()
   const [dialog, setDialog] = useState(null) // info | saldo | password | hapus
   const [viewing, setViewing] = useState(false)
+  const theme = useTheme()
   const [name, setName] = useState(profile.name)
   const [email, setEmail] = useState(user.email)
   const [password, setPassword] = useState({ current: '', next: '' })
@@ -180,6 +183,11 @@ export default function Profile() {
             </Group>
           )}
 
+          <Group title="Tampilan">
+            <Row icon={theme.mode === 'gelap' ? 'moon' : theme.mode === 'sistem' ? 'monitor' : 'sun'} tint="bg-sky-50 text-sky-600" label="Mode" value={MODES.find(([m]) => m === theme.mode)[1]} onClick={() => setDialog('tampilan')} />
+            <Row icon="palette" tint="bg-pink-50 text-pink-600" label="Warna" value={ACCENTS.find(([a]) => a === theme.accent)[1]} onClick={() => setDialog('tampilan')} />
+          </Group>
+
           <Group title="Keamanan">
             <Row icon="lock" tint="bg-amber-50 text-amber-600" label="Ganti password" onClick={() => setDialog('password')} />
           </Group>
@@ -212,6 +220,8 @@ export default function Profile() {
           </form>
         </Modal>
       )}
+
+      {dialog === 'tampilan' && <ThemeDialog onClose={close} />}
 
       {dialog === 'saldo' && (
         <Modal title="Saldo awal" onClose={close}>

@@ -82,7 +82,7 @@ export function TransactionDetail({ t, onEdit, onDelete, busy }) {
   const color = TYPE_COLOR[t.type]
   return (
     <div>
-      <div className="flex flex-col items-center rounded-2xl py-6 text-center" style={{ backgroundColor: `${color}12` }}>
+      <div className="flex flex-col items-center rounded-2xl py-6 text-center" style={{ backgroundColor: `color-mix(in srgb, ${color} 9%, transparent)` }}>
         <TypeIcon type={t.type} />
         <p className="mt-3 text-3xl font-extrabold" style={{ color: t.type === 'pemasukan' ? color : 'var(--color-ink)' }}>
           {sign(t)}{rupiah(t.amount)}

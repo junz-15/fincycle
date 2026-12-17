@@ -141,7 +141,7 @@ export default function SavingDetail() {
         <div className="space-y-4">
           <div className="rounded-3xl border border-slate-200/80 bg-surface p-5">
             <div className="flex items-center gap-5">
-              <CycleRing progress={goal.saved / goal.target} size={112} stroke={11} track="rgb(21 19 43 / 0.08)" color={done ? 'var(--color-emerald-600)' : 'var(--color-brand-600)'}>
+              <CycleRing progress={goal.saved / goal.target} size={112} stroke={11} track="var(--track)" color={done ? 'var(--color-emerald-600)' : 'var(--color-brand-600)'}>
                 <span className="text-2xl font-extrabold text-ink">{percent}%</span>
               </CycleRing>
               <div className="min-w-0">

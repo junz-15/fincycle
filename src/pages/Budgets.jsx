@@ -104,7 +104,7 @@ export default function Budgets() {
           return (
             <article key={b.id} className="rounded-3xl border border-slate-200/80 bg-surface p-5">
               <div className="flex items-start gap-4">
-                <CycleRing progress={b.ratio} size={72} stroke={8} track="rgb(21 19 43 / 0.08)" color={COLOR[t]}>
+                <CycleRing progress={b.ratio} size={72} stroke={8} track="var(--track)" color={COLOR[t]}>
                   <span className="text-sm font-extrabold text-ink">{Math.round(b.ratio * 100)}%</span>
                 </CycleRing>
                 <div className="min-w-0 flex-1">

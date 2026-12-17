@@ -22,35 +22,129 @@
   unicode-range: U+91D1, U+6D41, U+66A6, U+8FD4, U+74B0, U+8CAF, U+7B97, U+985E, U+5831, U+6211, U+7BA1;
 }
 
-/* Tema "Manga Terang": kertas komik putih kebiruan, tinta gelap, panel utama bergradasi
-   biru listrik ke ungu ke magenta, cap merah dan kertas jimat keemasan. */
+/* Semua warna lewat variabel, supaya mode (terang/gelap) dan warna aksen bisa diganti user.
+   Pilihan disimpan di perangkat dan dipasang di <html data-mode data-accent> (lihat lib/theme.jsx). */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Dela Gothic One", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
 
-  --color-paper: #f4f6fc;    /* latar halaman */
-  --color-surface: #ffffff;  /* kartu */
-  --color-hero: #1d1866;     /* sidebar dan dasar panel utama */
-  --color-night: #15132b;    /* teks gelap di atas emas */
-  --color-ink: #15132b;      /* teks utama */
-  --color-gold: #f7b928;     /* kertas jimat */
-  --color-aura: #2fd3ff;     /* biru energi */
+  --color-paper: var(--t-paper);
+  --color-surface: var(--t-surface);
+  --color-hero: var(--t-hero);
+  --color-ink: var(--t-ink);
+  --color-night: #15132b;
+  --color-gold: #f7b928;
+  --color-aura: var(--a-aura);
 
-  --color-brand-50: #eef0ff;
-  --color-brand-100: #dfe3ff;
-  --color-brand-200: #c3cbff;
-  --color-brand-300: #93a1ff;
-  --color-brand-500: #5262ff;
-  --color-brand-600: #3b47f0;
-  --color-brand-700: #2f37c4;
+  --color-brand-50: var(--b-50);
+  --color-brand-100: var(--b-100);
+  --color-brand-200: var(--b-200);
+  --color-brand-300: var(--a-300);
+  --color-brand-500: var(--a-500);
+  --color-brand-600: var(--a-600);
+  --color-brand-700: var(--b-700);
 
-  --color-emerald-600: #00805c;
+  --color-emerald-600: var(--t-good);
   --color-rose-500: #f0385a;
-  --color-rose-600: #d12a4a;
+  --color-rose-600: var(--t-bad);
 }
 
+/* ----- Warna aksen (5 pilihan) ----- */
+:root,
+html[data-accent="biru"] {
+  --a-50: #eef0ff; --a-100: #dfe3ff; --a-200: #c3cbff; --a-300: #93a1ff;
+  --a-500: #5262ff; --a-600: #3b47f0; --a-700: #2f37c4;
+  --hero-a: #3b47f0; --hero-b: #5a35e8; --hero-c: #8a2fd6; --hero-glow: rgb(240 56 150 / 0.45);
+  --a-aura: #2fd3ff;
+}
+html[data-accent="sakura"] {
+  --a-50: #fff0f4; --a-100: #ffdbe5; --a-200: #ffb8cb; --a-300: #ff8aa8;
+  --a-500: #f0457a; --a-600: #d92d66; --a-700: #b01f52;
+  --hero-a: #e0336f; --hero-b: #c02a8f; --hero-c: #7a2bd6; --hero-glow: rgb(255 180 90 / 0.45);
+  --a-aura: #ffd1e0;
+}
+html[data-accent="zamrud"] {
+  --a-50: #e9fbf5; --a-100: #c9f4e6; --a-200: #93e6cc; --a-300: #4fd1ad;
+  --a-500: #10a982; --a-600: #0b8f6e; --a-700: #08735a;
+  --hero-a: #0b8f6e; --hero-b: #0e7f8f; --hero-c: #1e5fb8; --hero-glow: rgb(120 255 200 / 0.35);
+  --a-aura: #9cffe0;
+}
+html[data-accent="jingga"] {
+  --a-50: #fff4ec; --a-100: #ffe4d0; --a-200: #ffc79f; --a-300: #ffa064;
+  --a-500: #f26b1d; --a-600: #d95712; --a-700: #b0450d;
+  --hero-a: #f26b1d; --hero-b: #e0405a; --hero-c: #a8318f; --hero-glow: rgb(255 220 90 / 0.45);
+  --a-aura: #ffe08a;
+}
+html[data-accent="ungu"] {
+  --a-50: #f4effe; --a-100: #e8dcfd; --a-200: #d1bbfb; --a-300: #b18af7;
+  --a-500: #8b4ff0; --a-600: #7636e0; --a-700: #5f28b8;
+  --hero-a: #7636e0; --hero-b: #a33bd1; --hero-c: #d23a8f; --hero-glow: rgb(80 200 255 / 0.4);
+  --a-aura: #c9b3ff;
+}
+
+/* ----- Mode terang (bawaan) ----- */
 :root {
   color-scheme: light;
+  --t-paper: #f4f6fc;
+  --t-surface: #ffffff;
+  --t-ink: #15132b;
+  --t-hero: color-mix(in srgb, var(--a-600) 38%, #0c0a1c);
+  --t-good: #00805c;
+  --t-bad: #d12a4a;
+  --b-50: var(--a-50); --b-100: var(--a-100); --b-200: var(--a-200); --b-700: var(--a-700);
+  --track: rgb(21 19 43 / 0.08);
+  --chart-grid: #e8ebf5;
+  --halftone: rgb(21 19 43 / 0.09);
+  --glow-1: color-mix(in srgb, var(--a-500) 13%, transparent);
+  --glow-2: rgb(240 56 90 / 0.07);
+  /* Warna jenis transaksi dan kategori, sudah dicek aman untuk buta warna */
+  --type-in: #009e73; --type-out: #b3263e; --type-cicilan: #7a52b3;
+  --cat-1: #257de0; --cat-2: #f47230; --cat-3: #00b894; --cat-4: #f2a600;
+  --cat-5: #ee7fac; --cat-6: #008a17; --cat-7: #6a4ce2; --cat-8: #ec4647;
+}
+
+/* ----- Mode gelap ----- */
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --t-paper: #0b0a14;
+  --t-surface: #14121f;
+  --t-ink: #f1efff;
+  --t-hero: color-mix(in srgb, var(--a-600) 30%, #0b0a14);
+  --t-good: #22cc9b;
+  --t-bad: #f2506f;
+  --b-50: color-mix(in srgb, var(--a-500) 14%, #14121f);
+  --b-100: color-mix(in srgb, var(--a-500) 24%, #14121f);
+  --b-200: color-mix(in srgb, var(--a-500) 42%, #14121f);
+  --b-700: var(--a-300);
+  --track: rgb(255 255 255 / 0.09);
+  --chart-grid: rgb(255 255 255 / 0.07);
+  --halftone: rgb(255 255 255 / 0.06);
+  --glow-1: color-mix(in srgb, var(--a-500) 18%, transparent);
+  --glow-2: rgb(79 179 255 / 0.08);
+  --type-in: #00a888; --type-out: #eb6263; --type-cicilan: #9887ef;
+  --cat-1: #338ced; --cat-2: #e76624; --cat-3: #00a888; --cat-4: #d28e05;
+  --cat-5: #e24d8b; --cat-6: #0aac23; --cat-7: #9887ef; --cat-8: #eb6263;
+
+  --color-slate-50: #191629; --color-slate-100: #201c33; --color-slate-200: #2c2744;
+  --color-slate-300: #3c3659; --color-slate-400: #77729a; --color-slate-500: #a29ec0;
+  --color-slate-600: #bcb8d6; --color-slate-700: #d2cfe7; --color-slate-800: #e5e3f4; --color-slate-900: #f4f3fc;
+  --color-emerald-50: #0f2723; --color-emerald-200: #1f4a40; --color-emerald-500: #19c493;
+  --color-emerald-700: #6fe6c0; --color-emerald-800: #9cf0d6;
+  --color-rose-50: #2b1220; --color-rose-200: #5c2238; --color-rose-700: #ff8ea3; --color-rose-800: #ffb4c2;
+  --color-amber-50: #2a2010; --color-amber-200: #5a4415; --color-amber-600: #f6be4c;
+  --color-amber-800: #f8cf78; --color-amber-900: #fadc98;
+  --color-sky-50: #102438; --color-violet-50: #1f1840; --color-indigo-50: #1a1a42;
+  --color-teal-50: #0f2a2a; --color-orange-50: #2c1a10; --color-pink-50: #2c1428;
+  --color-sky-600: #5ab8ff; --color-violet-600: #b29cff; --color-indigo-600: #9aa6ff;
+  --color-teal-600: #4fe0cf; --color-orange-600: #ff9a5c; --color-pink-600: #ff86c8;
+}
+/* Kartu putih bertepi tipis di mode gelap */
+html[data-mode="dark"] .input { background-color: var(--color-slate-50); border-color: var(--color-slate-200); }
+
+/* Pergantian tema terasa halus */
+html.theme-switching,
+html.theme-switching * {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, fill 0.35s ease !important;
 }
 
 /* Hiasan yang menjorok keluar tidak boleh membuat halaman bisa digeser ke samping */
@@ -63,8 +157,8 @@ body {
   @apply bg-paper text-slate-800 antialiased;
   font-variant-numeric: tabular-nums;
   background-image:
-    radial-gradient(60rem 40rem at -10% -10%, rgb(82 98 255 / 0.12), transparent 60%),
-    radial-gradient(50rem 30rem at 110% 110%, rgb(240 56 90 / 0.07), transparent 60%);
+    radial-gradient(60rem 40rem at -10% -10%, var(--glow-1), transparent 60%),
+    radial-gradient(50rem 30rem at 110% 110%, var(--glow-2), transparent 60%);
   background-attachment: fixed;
 }
 
@@ -75,7 +169,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(rgb(21 19 43 / 0.09) 1px, transparent 1.2px);
+  background-image: radial-gradient(var(--halftone) 1px, transparent 1.2px);
   background-size: 14px 14px;
   mask-image: linear-gradient(160deg, black, transparent 70%);
 }
@@ -91,7 +185,7 @@ h2 {
 }
 
 ::selection {
-  background: rgb(82 98 255 / 0.25);
+  background: color-mix(in srgb, var(--a-500) 30%, transparent);
 }
 
 :focus-visible {
@@ -102,7 +196,7 @@ h2 {
 /* Teks grafik memakai warna teks, bukan warna seri */
 .recharts-cartesian-axis-tick-value { fill: var(--color-slate-500); }
 .recharts-legend-item-text { color: var(--color-slate-600) !important; }
-.recharts-tooltip-cursor { fill: rgb(21 19 43 / 0.04); stroke: rgb(21 19 43 / 0.15); }
+.recharts-tooltip-cursor { fill: var(--track); stroke: var(--track); }
 .recharts-pie-sector path { stroke: var(--color-surface); }
 
 .input {
@@ -123,13 +217,13 @@ h2 {
   .aura {
     position: relative;
     isolation: isolate;
-    box-shadow: 0 24px 60px -28px rgb(59 71 240 / 0.7);
+    box-shadow: 0 24px 60px -28px color-mix(in srgb, var(--a-600) 70%, transparent);
   }
   /* Panel utama: gradasi biru listrik ke ungu ke magenta */
   .aura.bg-hero {
     background-image:
-      radial-gradient(40rem 20rem at 100% 0%, rgb(240 56 150 / 0.45), transparent 60%),
-      linear-gradient(135deg, #3b47f0 0%, #5a35e8 55%, #8a2fd6 100%);
+      radial-gradient(40rem 20rem at 100% 0%, var(--hero-glow), transparent 60%),
+      linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 55%, var(--hero-c) 100%);
   }
 }
 .aura::after {
@@ -146,7 +240,7 @@ h2 {
 
 /* Garis kecepatan ala manga di belakang ilustrasi */
 .speed-lines {
-  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(21 19 43 / 0.07) 0deg 1.2deg, transparent 1.2deg 7deg);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--halftone) 0deg 1.2deg, transparent 1.2deg 7deg);
   mask-image: radial-gradient(circle, transparent 18%, black 45%, transparent 72%);
 }
 
@@ -202,7 +296,7 @@ h2 {
 
 /* Kotak yang bisa diklik sedikit terangkat saat disentuh kursor */
 .tile-link { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
-.tile-link:hover { transform: translateY(-3px); box-shadow: 0 16px 36px -16px rgb(59 71 240 / 0.45); border-color: var(--color-brand-200); }
+.tile-link:hover { transform: translateY(-3px); box-shadow: 0 16px 36px -16px color-mix(in srgb, var(--a-600) 45%, transparent); border-color: var(--color-brand-200); }
 
 /* Muncul saat digulir ke layar (halaman depan) */
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }

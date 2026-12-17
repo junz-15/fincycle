@@ -5,13 +5,14 @@ import {
 import { ringkas, rupiah, TYPE_COLOR, TYPE_LABEL } from '../lib/format'
 
 // Palet yang sudah dicek aman untuk buta warna
-const PALETTE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']
+// Nilainya ada di index.css (--cat-1..8), versi terang dan gelap
+const PALETTE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--cat-${n})`)
 
-const TOOLTIP = { borderRadius: 12, background: '#fff', color: '#15132b', border: '1px solid #e2e8f0', boxShadow: '0 12px 32px rgba(21,19,43,0.14)', fontSize: 13 }
+const TOOLTIP = { borderRadius: 12, background: 'var(--color-surface)', color: 'var(--color-ink)', border: '1px solid var(--color-slate-200)', boxShadow: '0 12px 32px rgba(0,0,0,0.18)', fontSize: 13 }
 
 const axes = (xKey) => (
   <>
-    <CartesianGrid vertical={false} stroke="#e8ebf5" />
+    <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
     <XAxis dataKey={xKey} fontSize={12} />
     <YAxis tickFormatter={ringkas} fontSize={12} width={55} />
     <Tooltip contentStyle={TOOLTIP} formatter={(v) => rupiah(v)} />
@@ -54,11 +55,11 @@ export const CategoryChart = ({ data }) => (
 export const MonthlyCountChart = ({ data }) => (
   <ResponsiveContainer width="100%" height={240}>
     <BarChart data={data}>
-      <CartesianGrid vertical={false} stroke="#e8ebf5" />
+      <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
       <XAxis dataKey="label" fontSize={12} tickLine={false} />
       <YAxis allowDecimals={false} fontSize={12} width={40} axisLine={false} tickLine={false} />
       <Tooltip contentStyle={TOOLTIP} formatter={(v) => [v, 'Transaksi']} />
-      <Bar dataKey="total" fill="#3b47f0" radius={[4, 4, 0, 0]} maxBarSize={32} />
+      <Bar dataKey="total" fill="var(--color-brand-600)" radius={[4, 4, 0, 0]} maxBarSize={32} />
     </BarChart>
   </ResponsiveContainer>
 )

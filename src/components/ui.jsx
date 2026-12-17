@@ -142,7 +142,7 @@ const TYPE_ICON = { pemasukan: 'in', pengeluaran: 'out', cicilan: 'card' }
 export const TypeIcon = ({ type }) => (
   <span
     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-    style={{ backgroundColor: `${TYPE_COLOR[type]}1a`, color: TYPE_COLOR[type] }}
+    style={{ backgroundColor: `color-mix(in srgb, ${TYPE_COLOR[type]} 12%, transparent)`, color: TYPE_COLOR[type] }}
     title={TYPE_LABEL[type]}
   >
     <Icon name={TYPE_ICON[type]} />

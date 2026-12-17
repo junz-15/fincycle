@@ -150,7 +150,7 @@ export default function Installments() {
               const lunas = c.remaining <= 0
               const late = !lunas && c.next_due_date < today()
               return (
-                <article key={c.id} className={`relative overflow-hidden rounded-[1.75rem] p-5 text-white shadow-lg ${lunas ? 'bg-linear-to-br from-[#0d5a48] to-[#0a3a3c] shadow-emerald-900/30' : 'aura bg-linear-to-br from-[#3b47f0] via-[#5a35e8] to-[#8a2fd6] shadow-brand-900/20'}`}>
+                <article key={c.id} className={`relative overflow-hidden rounded-[1.75rem] p-5 text-white shadow-lg ${lunas ? 'bg-linear-to-br from-[#0d5a48] to-[#0a3a3c] shadow-emerald-900/30' : 'aura bg-linear-to-br from-[var(--hero-a)] via-[var(--hero-b)] to-[var(--hero-c)] shadow-brand-900/20'}`}>
                   <div aria-hidden="true" className="absolute -right-10 -bottom-16 h-48 w-48 rounded-full border-[18px] border-white/[0.06]" />
                   <div aria-hidden="true" className="absolute -top-8 right-16 h-24 w-24 rounded-full border-[10px] border-white/[0.05]" />
                   <div className="relative flex items-start justify-between gap-3">

@@ -39,7 +39,8 @@ export const daysInMonth = (ym) => {
 
 export const TYPE_LABEL = { pemasukan: 'Pemasukan', pengeluaran: 'Pengeluaran', cicilan: 'Cicilan' }
 // Sudah dicek tetap bisa dibedakan oleh penderita buta warna merah-hijau
-export const TYPE_COLOR = { pemasukan: '#009e73', pengeluaran: '#b3263e', cicilan: '#7a52b3' }
+// Nilainya ada di index.css (--type-*) supaya ikut mode terang/gelap
+export const TYPE_COLOR = { pemasukan: 'var(--type-in)', pengeluaran: 'var(--type-out)', cicilan: 'var(--type-cicilan)' }
 
 export function sumByType(rows) {
   const total = { pemasukan: 0, pengeluaran: 0, cicilan: 0 }

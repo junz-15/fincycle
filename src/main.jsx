@@ -3,17 +3,20 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App'
 import { AuthProvider } from './auth'
+import { ThemeProvider } from './lib/theme'
 import { isConfigured } from './lib/supabase'
 import './index.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {isConfigured ? (
-      <BrowserRouter>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </BrowserRouter>
+      <ThemeProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </BrowserRouter>
+      </ThemeProvider>
     ) : (
       <p style={{ padding: 24 }}>
         Supabase belum dikonfigurasi. Buat file <code>.env.local</code> dari <code>.env.example</code>,
