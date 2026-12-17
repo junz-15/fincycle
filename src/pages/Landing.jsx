@@ -135,7 +135,7 @@ export default function Landing() {
             </Tile>
             <Tile className="col-span-2" title="Cicilan" text="Sisa dan jatuh tempo berikutnya, tanpa hitung manual.">
               <div className="mt-4 flex items-center gap-3">
-                <CycleRing progress={4 / 6} size={56} stroke={6} track="rgb(255 255 255 / 0.08)" color="var(--color-brand-600)">
+                <CycleRing progress={4 / 6} size={56} stroke={6} track="rgb(21 19 43 / 0.08)" color="var(--color-brand-600)">
                   <span className="text-xs font-bold text-ink">4/6</span>
                 </CycleRing>
                 <span className="text-sm text-slate-600">HP baru · sisa Rp 800.000</span>

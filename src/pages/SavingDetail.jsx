@@ -56,7 +56,7 @@ function EntryForm({ goal, onSaved }) {
           </button>
         ))}
         {form.type === 'tambah' && left > 0 && (
-          <button type="button" onClick={() => setForm((f) => ({ ...f, amount: String(left) }))} className="cursor-pointer rounded-full bg-gold/25 px-3 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold/40 active:scale-95">
+          <button type="button" onClick={() => setForm((f) => ({ ...f, amount: String(left) }))} className="cursor-pointer rounded-full bg-gold/25 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-gold/40 active:scale-95">
             Lunasi {rupiah(left)}
           </button>
         )}
@@ -141,7 +141,7 @@ export default function SavingDetail() {
         <div className="space-y-4">
           <div className="rounded-3xl border border-slate-200/80 bg-surface p-5">
             <div className="flex items-center gap-5">
-              <CycleRing progress={goal.saved / goal.target} size={112} stroke={11} track="rgb(255 255 255 / 0.08)" color={done ? 'var(--color-emerald-600)' : 'var(--color-brand-600)'}>
+              <CycleRing progress={goal.saved / goal.target} size={112} stroke={11} track="rgb(21 19 43 / 0.08)" color={done ? 'var(--color-emerald-600)' : 'var(--color-brand-600)'}>
                 <span className="text-2xl font-extrabold text-ink">{percent}%</span>
               </CycleRing>
               <div className="min-w-0">

@@ -6,9 +6,9 @@ import Icon from './Icons'
 
 export function Button({ variant = 'primary', className = '', type = 'button', ...props }) {
   const style = {
-    primary: 'bg-brand-600 text-white shadow-[0_8px_24px_-10px_rgb(124_92_255/0.9)] hover:bg-brand-700 hover:shadow-[0_10px_30px_-8px_rgb(124_92_255/0.95)]',
+    primary: 'bg-brand-600 text-white shadow-[0_8px_20px_-10px_rgb(59_71_240/0.8)] hover:bg-brand-700',
     secondary: 'border border-slate-300 bg-surface text-slate-700 hover:border-slate-400 hover:bg-slate-50',
-    danger: 'bg-rose-600 text-white shadow-[0_8px_24px_-10px_rgb(242_80_111/0.9)] hover:brightness-110',
+    danger: 'bg-rose-600 text-white shadow-[0_8px_20px_-10px_rgb(209_42_74/0.7)] hover:brightness-110',
     link: 'px-0! py-0! text-brand-600 hover:underline',
     linkDanger: 'px-0! py-0! text-rose-600 hover:underline',
   }[variant]
@@ -189,7 +189,7 @@ export function Modal({ title, onClose, children }) {
 
   return (
     <div className="fade-in fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <button type="button" aria-label="Tutup latar" tabIndex={-1} className="absolute inset-0 h-full w-full cursor-default bg-black/65 backdrop-blur-sm" onClick={onClose} />
+      <button type="button" aria-label="Tutup latar" tabIndex={-1} className="absolute inset-0 h-full w-full cursor-default bg-black/45 backdrop-blur-sm" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label={title} className="sheet-in relative max-h-[92vh] w-full overflow-y-auto rounded-t-[1.75rem] bg-surface p-5 pb-8 shadow-2xl sm:max-w-md sm:rounded-3xl sm:pb-6">
         <span aria-hidden="true" className="mx-auto -mt-1 mb-3 block h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
         <div className="mb-4 flex items-center justify-between gap-3">

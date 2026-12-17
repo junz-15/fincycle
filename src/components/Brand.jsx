@@ -36,7 +36,7 @@ export function SealRing({ size = 240, fast = false, className = '', children })
 
 // Hiasan segel samar di sudut panel utama
 export const HeroSeal = ({ className = '-top-20 -right-20' }) => (
-  <SealRing size={280} className={`pointer-events-none absolute text-brand-300 opacity-[0.16] ${className}`} />
+  <SealRing size={280} className={`pointer-events-none absolute text-white opacity-[0.2] ${className}`} />
 )
 
 // Cap stempel berhuruf kanji, seperti hanko
@@ -54,7 +54,7 @@ export const Stamp = ({ char, label, className = 'h-12 w-12 text-[2.1rem]' }) =>
 export function LogoLoader({ size = 48, label = 'Memuat...', className = '' }) {
   return (
     <div role="status" className={`flex flex-col items-center gap-3 ${className}`}>
-      <SealRing size={size * 1.9} fast className="text-brand-300">
+      <SealRing size={size * 1.9} fast className="text-brand-500">
         <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" className="logo-spin" fill="none" strokeWidth="4" strokeLinecap="round">
           <path d="M6 19.5A10.5 10.5 0 0122.8 7.7" stroke="var(--color-brand-500)" pathLength="100" />
           <path d="M26 12.5A10.5 10.5 0 019.2 24.3" stroke="var(--color-gold)" pathLength="100" />

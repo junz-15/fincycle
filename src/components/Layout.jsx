@@ -130,7 +130,7 @@ export default function Layout() {
         {/* Panel menu HP */}
         {!desktop && open && (
           <div className="fixed inset-0 z-50">
-            <button type="button" aria-label="Tutup menu" className="fade-in absolute inset-0 h-full w-full cursor-default bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
+            <button type="button" aria-label="Tutup menu" className="fade-in absolute inset-0 h-full w-full cursor-default bg-black/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
             <nav aria-label="Menu utama" className="slide-in absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col overflow-y-auto rounded-l-[2rem] bg-paper text-slate-800 shadow-2xl">
               <div className="relative overflow-hidden rounded-bl-[2rem] bg-hero p-5 pb-6 text-white">
                 <div aria-hidden="true" className="glow absolute -top-16 -right-16 h-48 w-48 rounded-full bg-brand-500/40 blur-3xl" />

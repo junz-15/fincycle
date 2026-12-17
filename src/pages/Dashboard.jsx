@@ -114,7 +114,7 @@ export default function Dashboard() {
             <div className="flex items-start justify-between gap-4">
               <section>
                 <p className="text-sm text-white/70">Aman dibelanjakan</p>
-                <p className={`mt-1 text-4xl font-extrabold tracking-tight md:text-5xl ${free < 0 ? 'text-rose-300' : ''}`}>
+                <p className={`mt-1 text-4xl font-extrabold tracking-tight md:text-5xl ${free < 0 ? 'text-rose-100' : ''}`}>
                   <Money value={free} />
                 </p>
               </section>
@@ -137,7 +137,7 @@ export default function Dashboard() {
             </div>
             <section className="mt-auto flex flex-wrap items-baseline justify-between gap-2 border-t border-white/10 pt-4">
               <p className="text-sm text-white/70">Saldo tersedia</p>
-              <p className={`text-2xl font-bold ${balance < 0 ? 'text-rose-300' : ''}`}><Money value={balance} /></p>
+              <p className={`text-2xl font-bold ${balance < 0 ? 'text-rose-100' : ''}`}><Money value={balance} /></p>
               {!hasOpening && <Link to="/profil" className="w-full text-xs text-gold underline">Atur saldo awal</Link>}
             </section>
           </div>

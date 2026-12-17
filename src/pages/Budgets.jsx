@@ -75,7 +75,7 @@ export default function Budgets() {
           </div>
           <div className="relative">
             <p className="text-sm text-white/70">Sisa anggaran bulan ini</p>
-            <p className={`text-3xl font-extrabold ${totalSpent > totalLimit ? 'text-rose-300' : ''}`}><Money value={totalLimit - totalSpent} /></p>
+            <p className={`text-3xl font-extrabold ${totalSpent > totalLimit ? 'text-rose-100' : ''}`}><Money value={totalLimit - totalSpent} /></p>
             <p className="mt-1 text-sm text-white/60">Terpakai {rupiah(totalSpent)} dari {rupiah(totalLimit)}</p>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
               {['good', 'warn', 'bad'].map((k) => (
@@ -104,7 +104,7 @@ export default function Budgets() {
           return (
             <article key={b.id} className="rounded-3xl border border-slate-200/80 bg-surface p-5">
               <div className="flex items-start gap-4">
-                <CycleRing progress={b.ratio} size={72} stroke={8} track="rgb(255 255 255 / 0.08)" color={COLOR[t]}>
+                <CycleRing progress={b.ratio} size={72} stroke={8} track="rgb(21 19 43 / 0.08)" color={COLOR[t]}>
                   <span className="text-sm font-extrabold text-ink">{Math.round(b.ratio * 100)}%</span>
                 </CycleRing>
                 <div className="min-w-0 flex-1">
