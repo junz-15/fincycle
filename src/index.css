@@ -326,6 +326,17 @@ h2 {
 .logo-spin path { animation: arc-breathe 0.55s ease-in-out infinite alternate; }
 
 /* Kartu kecil yang melayang pelan */
+/* Garis pemindai di atas foto struk saat dibaca */
+.scan-line {
+  position: absolute; left: 0; right: 0; top: 4%; height: 2px;
+  background: var(--color-aura);
+  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--color-aura) 70%, transparent);
+  animation: scan-sweep 1.5s ease-in-out infinite alternate;
+}
+@keyframes scan-sweep { to { top: 94%; } }
+/* Isian yang diisi otomatis dari scan: cincin lembut sampai diubah pengguna */
+.input.scan-filled { border-color: var(--color-brand-300); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-500) 18%, transparent); }
+
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .float { animation: float 5s ease-in-out infinite; }
 
@@ -338,7 +349,7 @@ h2 {
 .ping-soft { animation: ping-soft 2s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo-spin, .logo-spin path, .float, .glow, .ping-soft, .seal-cw, .seal-ccw, .aura::after { animation: none !important; }
+  .logo-spin, .logo-spin path, .float, .glow, .ping-soft, .seal-cw, .seal-ccw, .aura::after, .scan-line { animation: none !important; }
   *,
   *::before,
   *::after {
