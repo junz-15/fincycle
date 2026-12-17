@@ -17,7 +17,7 @@ export async function loadAvatarUrl(userId) {
   return signed?.signedUrl ?? null
 }
 
-// Potong jadi persegi di tengah dan kecilkan ke 320px supaya ringan
+// Potong jadi persegi di tengah dan kecilkan ke 800px: cukup tajam saat dibuka besar, tetap ringan
 async function toSquareJpeg(file) {
   let image
   try {
@@ -27,8 +27,8 @@ async function toSquareJpeg(file) {
   }
   const side = Math.min(image.width, image.height)
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 320
-  canvas.getContext('2d').drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 320, 320)
+  canvas.width = canvas.height = Math.min(800, side)
+  canvas.getContext('2d').drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height)
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85))
 }
 

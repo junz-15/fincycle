@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth'
 import { supabase } from '../lib/supabase'
 import { removeAvatar, uploadAvatar } from '../lib/avatar'
@@ -12,6 +12,7 @@ import { Alert, Avatar, Button, Field, Modal, PageHeader, PasswordInput } from '
 export default function Profile() {
   const { user, profile, refreshProfile, avatarUrl, refreshAvatar, signOut } = useAuth()
   const [dialog, setDialog] = useState(null) // info | saldo | password | hapus
+  const [viewing, setViewing] = useState(false)
   const [name, setName] = useState(profile.name)
   const [email, setEmail] = useState(user.email)
   const [password, setPassword] = useState({ current: '', next: '' })
@@ -122,11 +123,19 @@ export default function Profile() {
           <HeroSeal />
           <div className="relative -mt-14 flex flex-col items-center px-5 pb-6 text-center">
             <div className="relative">
-              <Avatar
-                name={profile.name || user.email}
-                src={avatarUrl}
-                className={`h-28 w-28 bg-gold! text-3xl text-night! ring-[6px] ring-hero transition-opacity ${photo.busy ? 'opacity-50' : ''}`}
-              />
+              <button
+                type="button"
+                onClick={() => avatarUrl && setViewing(true)}
+                disabled={!avatarUrl}
+                aria-label="Lihat foto profil"
+                className="block cursor-zoom-in rounded-full transition hover:scale-[1.03] disabled:cursor-default disabled:hover:scale-100"
+              >
+                <Avatar
+                  name={profile.name || user.email}
+                  src={avatarUrl}
+                  className={`h-28 w-28 bg-gold! text-3xl text-night! ring-[6px] ring-hero transition-opacity ${photo.busy ? 'opacity-50' : ''}`}
+                />
+              </button>
               <button
                 type="button"
                 onClick={() => fileInput.current.click()}
@@ -183,6 +192,16 @@ export default function Profile() {
         </div>
       </div>
 
+      {viewing && avatarUrl && (
+        <PhotoViewer
+          src={avatarUrl}
+          name={profile.name || user.email}
+          onClose={() => setViewing(false)}
+          onChange={() => { setViewing(false); fileInput.current.click() }}
+          onDelete={() => { setViewing(false); deletePhoto() }}
+        />
+      )}
+
       {dialog === 'info' && (
         <Modal title="Nama & email" onClose={close}>
           <form onSubmit={saveInfo} className="space-y-3">
@@ -225,6 +244,38 @@ export default function Profile() {
         </Modal>
       )}
     </>
+  )
+}
+
+// Foto profil dibuka besar di atas layar gelap
+function PhotoViewer({ src, name, onClose, onChange, onDelete }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Foto profil" className="fade-in fixed inset-0 z-[70] flex flex-col items-center justify-center gap-6 p-5">
+      <button type="button" aria-label="Tutup latar" tabIndex={-1} onClick={onClose} className="absolute inset-0 h-full w-full cursor-zoom-out bg-black/85 backdrop-blur-md" />
+      <button type="button" aria-label="Tutup" onClick={onClose} className="absolute top-4 right-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20">
+        <Icon name="close" />
+      </button>
+      <img src={src} alt={`Foto profil ${name}`} className="pop-in relative aspect-square w-full max-w-md rounded-[2rem] object-cover shadow-2xl ring-1 ring-white/15" />
+      <p className="relative font-display text-xl text-white">{name}</p>
+      <div className="relative flex gap-3">
+        <button type="button" onClick={onChange} className="flex cursor-pointer items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-slate-100 active:scale-95">
+          <Icon name="camera" className="h-4 w-4" />Ganti foto
+        </button>
+        <button type="button" onClick={onDelete} className="flex cursor-pointer items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-600 active:scale-95">
+          <Icon name="trash" className="h-4 w-4" />Hapus
+        </button>
+      </div>
+    </div>
   )
 }
 
