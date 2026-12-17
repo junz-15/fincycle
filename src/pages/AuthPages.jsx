@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useAuth } from '../auth'
-import { CycleRing, Logo, Splash } from '../components/Brand'
+import { CycleRing, Logo, SealRing, Splash } from '../components/Brand'
 import Icon from '../components/Icons'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction } from '../lib/data'
@@ -18,15 +18,17 @@ function AuthShell({ title, subtitle, children, footer }) {
   return (
     <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[1.05fr_1fr]">
       {/* Panel visual: layar besar di kiri, di HP jadi banner atas */}
-      <div className="relative flex h-60 flex-col overflow-hidden bg-ink text-white lg:sticky lg:top-0 lg:h-screen">
+      <div className="relative flex h-60 flex-col overflow-hidden bg-hero text-white lg:sticky lg:top-0 lg:h-screen">
         <div aria-hidden="true" className="glow absolute -top-32 -left-24 h-96 w-96 rounded-full bg-brand-500/40 blur-3xl" />
         <div aria-hidden="true" className="glow absolute -right-24 -bottom-40 h-96 w-96 rounded-full bg-gold/15 blur-3xl" style={{ animationDelay: '-6s' }} />
-        <Link to="/" className="relative z-10 flex items-center gap-2.5 p-5 text-xl font-extrabold tracking-tight lg:p-8">
+        <Link to="/" className="relative z-10 flex items-center gap-2.5 p-5 font-display text-xl lg:p-8">
           <Logo />
           FinCycle
         </Link>
         <div className="relative hidden flex-1 lg:block">
+          <div className="speed-lines absolute inset-0" aria-hidden="true" />
           <div className="absolute inset-0 flex items-center justify-center">
+            <SealRing size={440} className="absolute text-brand-300 opacity-30" />
             <CycleRing progress={0.72} size={260} stroke={20}>
               <span className="text-sm text-white/70">Aman dibelanjakan</span>
               <span className="mt-1 text-3xl font-extrabold">Rp 1.850.000</span>
@@ -50,7 +52,7 @@ function AuthShell({ title, subtitle, children, footer }) {
 
       <div className="relative z-10 -mt-8 flex justify-center rounded-t-[2rem] bg-paper px-5 pt-8 pb-10 lg:mt-0 lg:min-h-screen lg:items-center lg:rounded-none lg:py-10">
         <div className="page-in w-full max-w-sm">
-          <h1 className="text-3xl font-extrabold text-ink">{title}</h1>
+          <h1 className="font-display text-[2rem] leading-tight text-ink">{title}</h1>
           {subtitle && <p className="mt-1.5 text-slate-500">{subtitle}</p>}
           <div className="mt-7">{children}</div>
           {footer && <div className="mt-8 border-t border-slate-200 pt-6 text-center text-sm text-slate-600">{footer}</div>}

@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { estimateSaving, rupiah, today } from '../lib/format'
 import Icon from '../components/Icons'
-import { CycleRing } from '../components/Brand'
+import { CycleRing, HeroSeal } from '../components/Brand'
 import Money from '../components/Money'
 import { Alert, Button, Field, Loading, Modal, PageHeader, Progress } from '../components/ui'
 
@@ -103,8 +103,9 @@ export default function Savings() {
       {loading && !data && <Loading />}
 
       {data?.length > 0 && (
-        <div className="page-in relative mb-5 flex items-center gap-5 overflow-hidden rounded-[2rem] bg-ink p-5 text-white md:p-7">
+        <div className="page-in relative mb-5 flex items-center gap-5 overflow-hidden rounded-[2rem] bg-hero p-5 text-white md:p-7 aura">
           <div aria-hidden="true" className="glow absolute -top-20 -right-16 h-64 w-64 rounded-full bg-gold/25 blur-3xl" />
+          <HeroSeal />
           <CycleRing progress={saved / target} size={104} stroke={10}>
             <span className="text-xl font-extrabold">{Math.min(100, Math.floor((saved / target) * 100))}%</span>
           </CycleRing>
@@ -117,7 +118,7 @@ export default function Savings() {
       )}
 
       {data && !data.length && (
-        <div className="page-in flex flex-col items-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-white px-6 py-12 text-center">
+        <div className="page-in flex flex-col items-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-surface px-6 py-12 text-center">
           <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gold/20 text-amber-600"><Icon name="target" className="h-8 w-8" /></span>
           <p className="mt-4 text-lg font-bold text-ink">Belum ada tabungan.</p>
           <p className="mt-1 max-w-xs text-sm text-slate-500">Buat target pertama, misalnya laptop baru atau dana darurat.</p>
@@ -130,13 +131,13 @@ export default function Savings() {
           const percent = Math.min(100, Math.floor((g.saved / g.target) * 100))
           const done = g.saved >= g.target
           return (
-            <Link key={g.id} to={`/tabungan/${g.id}`} className="tile-link group block overflow-hidden rounded-3xl border border-slate-200/80 bg-white">
-              <div className="relative h-40 overflow-hidden bg-ink">
+            <Link key={g.id} to={`/tabungan/${g.id}`} className="tile-link group block overflow-hidden rounded-3xl border border-slate-200/80 bg-surface">
+              <div className="relative h-40 overflow-hidden bg-hero">
                 {g.image_url
                   ? <img src={g.image_url} alt={g.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   : <div aria-hidden="true" className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,var(--color-brand-500),transparent_65%)] text-white/30"><Icon name="target" className="h-14 w-14" /></div>}
-                <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent" />
-                <span className={`absolute top-3 right-3 rounded-full px-2.5 py-1 text-xs font-bold backdrop-blur-md ${done ? 'bg-emerald-500 text-white' : 'bg-white/85 text-ink'}`}>
+                <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-hero/85 via-hero/10 to-transparent" />
+                <span className={`absolute top-3 right-3 rounded-full px-2.5 py-1 text-xs font-bold backdrop-blur-md ${done ? 'bg-emerald-500 text-white' : 'bg-black/55 text-white'}`}>
                   {done ? 'Tercapai' : `${percent}%`}
                 </span>
                 <h2 className="absolute right-4 bottom-3 left-4 truncate text-lg font-extrabold text-white">{g.name}</h2>

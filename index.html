@@ -5,12 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FinCycle - Keuangan Pribadi</title>
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#0f2742" />
+    <meta name="theme-color" content="#0b0a14" />
     <link rel="icon" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Tampil sebelum JavaScript selesai dimuat, lalu diganti aplikasi -->
+      <div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#0b0a14;font-family:system-ui,sans-serif">
+        <svg viewBox="0 0 32 32" width="72" height="72" fill="none" stroke-width="4" stroke-linecap="round" style="animation:fc-turn 1.1s cubic-bezier(.55,.1,.45,.9) infinite">
+          <path d="M6 19.5A10.5 10.5 0 0122.8 7.7" stroke="#7c5cff" />
+          <path d="M26 12.5A10.5 10.5 0 019.2 24.3" stroke="#f2b84b" />
+        </svg>
+        <p style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;color:#f1efff">FinCycle</p>
+        <style>@keyframes fc-turn{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){svg{animation:none!important}}</style>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

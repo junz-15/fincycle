@@ -36,7 +36,7 @@ function EntryForm({ goal, onSaved }) {
       <Alert>{error}</Alert>
       <div role="radiogroup" aria-label="Jenis" className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1">
         {[['tambah', 'Menabung', 'in'], ['kurang', 'Tarik', 'out']].map(([value, label, icon]) => (
-          <label key={value} className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition ${form.type === value ? `bg-white shadow-sm ${value === 'tambah' ? 'text-emerald-700' : 'text-rose-700'}` : 'text-slate-500'}`}>
+          <label key={value} className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition ${form.type === value ? `bg-surface shadow-sm ${value === 'tambah' ? 'text-emerald-700' : 'text-rose-700'}` : 'text-slate-500'}`}>
             <input type="radio" name="jenis" value={value} checked={form.type === value} onChange={set('type')} className="sr-only" />
             <Icon name={icon} className="h-4 w-4" />
             {label}
@@ -56,7 +56,7 @@ function EntryForm({ goal, onSaved }) {
           </button>
         ))}
         {form.type === 'tambah' && left > 0 && (
-          <button type="button" onClick={() => setForm((f) => ({ ...f, amount: String(left) }))} className="cursor-pointer rounded-full bg-gold/25 px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-gold/40 active:scale-95">
+          <button type="button" onClick={() => setForm((f) => ({ ...f, amount: String(left) }))} className="cursor-pointer rounded-full bg-gold/25 px-3 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold/40 active:scale-95">
             Lunasi {rupiah(left)}
           </button>
         )}
@@ -117,11 +117,11 @@ export default function SavingDetail() {
       <Alert type="success">{notice}</Alert>
 
       {/* Sampul */}
-      <div className="page-in relative h-56 overflow-hidden rounded-[2rem] bg-ink md:h-64">
+      <div className="page-in relative h-56 overflow-hidden rounded-[2rem] bg-hero md:h-64 aura">
         {goal.image_url
           ? <img src={goal.image_url} alt={goal.name} className="absolute inset-0 h-full w-full object-cover" />
           : <div aria-hidden="true" className="glow absolute -top-20 -right-10 h-72 w-72 rounded-full bg-brand-500/50 blur-3xl" />}
-        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink via-ink/40 to-ink/10" />
+        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-hero via-hero/40 to-hero/10" />
         <div className="absolute inset-x-0 top-0 flex justify-between p-4">
           <Link to="/tabungan" aria-label="Kembali" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-md transition hover:bg-white/25">
             <Icon name="chevronLeft" />
@@ -139,9 +139,9 @@ export default function SavingDetail() {
       <div className="stagger mt-4 grid gap-4 lg:grid-cols-[1fr_1.2fr]">
         {/* Progres */}
         <div className="space-y-4">
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-5">
+          <div className="rounded-3xl border border-slate-200/80 bg-surface p-5">
             <div className="flex items-center gap-5">
-              <CycleRing progress={goal.saved / goal.target} size={112} stroke={11} track="#e8edf3" color={done ? 'var(--color-emerald-600)' : 'var(--color-brand-600)'}>
+              <CycleRing progress={goal.saved / goal.target} size={112} stroke={11} track="rgb(255 255 255 / 0.08)" color={done ? 'var(--color-emerald-600)' : 'var(--color-brand-600)'}>
                 <span className="text-2xl font-extrabold text-ink">{percent}%</span>
               </CycleRing>
               <div className="min-w-0">
@@ -162,7 +162,7 @@ export default function SavingDetail() {
               ['Total masuk', rupiah(totalIn), 'in'],
               ['Total ditarik', rupiah(totalOut), 'out'],
             ].map(([k, v, icon]) => (
-              <div key={k} className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
+              <div key={k} className="rounded-2xl border border-slate-200/80 bg-surface p-3.5">
                 <dt className="flex items-center gap-1.5 text-slate-500"><Icon name={icon} className="h-4 w-4" />{k}</dt>
                 <dd className="mt-1 font-bold text-ink">{v}</dd>
               </div>
@@ -171,7 +171,7 @@ export default function SavingDetail() {
         </div>
 
         {/* Riwayat */}
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-5">
+        <section className="rounded-3xl border border-slate-200/80 bg-surface p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-bold text-ink">Riwayat</h2>
             <span className="text-sm text-slate-500">{entries.length} catatan · mulai {tanggal(goal.start_date)}</span>
@@ -188,7 +188,7 @@ export default function SavingDetail() {
                     const plus = e.type === 'tambah'
                     return (
                       <li key={e.id} className="relative">
-                        <span aria-hidden="true" className={`absolute top-3 -left-[27px] h-3 w-3 rounded-full ring-4 ring-white ${plus ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                        <span aria-hidden="true" className={`absolute top-3 -left-[27px] h-3 w-3 rounded-full ring-4 ring-surface ${plus ? 'bg-emerald-500' : 'bg-rose-500'}`} />
                         <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-3.5 py-3">
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-semibold text-ink">{e.note || (plus ? 'Menabung' : 'Penarikan')}</p>

@@ -8,29 +8,118 @@
   font-display: swap;
 }
 
-/* Warna diambil dari pecahan rupiah: biru 50 ribu, hijau 20 ribu, merah 100 ribu, ungu 10 ribu */
+/* Font judul bergaya anime (Dela Gothic One, lisensi OFL). File kanji hanya berisi 11 huruf. */
+@font-face {
+  font-family: "Dela Gothic One";
+  src: url("./assets/fonts/dela-gothic-one-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Dela Gothic One";
+  src: url("./assets/fonts/dela-gothic-one-kanji.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+91D1, U+6D41, U+66A6, U+8FD4, U+74B0, U+8CAF, U+7B97, U+985E, U+5831, U+6211, U+7BA1;
+}
+
+/* Tema "Malam Segel": malam ungu gelap, aura energi ungu-biru, kertas jimat keemasan.
+   Skala slate dibalik (50 = paling gelap) supaya semua kelas lama otomatis cocok di latar gelap. */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Dela Gothic One", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
 
-  --color-brand-50: #eef5fd;
-  --color-brand-100: #dbe9fb;
-  --color-brand-200: #b7d3f6;
-  --color-brand-300: #86b3ee;
-  --color-brand-500: #2f76d6;
-  --color-brand-600: #1d5fc4;
-  --color-brand-700: #174d9f;
+  --color-paper: #0b0a14;    /* latar halaman */
+  --color-surface: #14121f;  /* kartu */
+  --color-hero: #150f2e;     /* panel utama */
+  --color-night: #0b0a14;    /* teks gelap di atas emas */
+  --color-ink: #f1efff;      /* teks utama */
+  --color-gold: #f5c451;     /* kertas jimat */
+  --color-aura: #4fb3ff;     /* biru energi */
 
-  --color-ink: #0f2742;
-  --color-gold: #f2b84b;
-  --color-paper: #f4f7fa;
+  --color-brand-50: #1b1640;
+  --color-brand-100: #251d55;
+  --color-brand-200: #3b2e85;
+  --color-brand-300: #a28dff;
+  --color-brand-500: #7c5cff;
+  --color-brand-600: #6e4bff;
+  --color-brand-700: #8a6cff;
 
-  --color-emerald-600: #00805c;
-  --color-rose-600: #b3263e;
+  --color-slate-50: #191629;
+  --color-slate-100: #201c33;
+  --color-slate-200: #2c2744;
+  --color-slate-300: #3c3659;
+  --color-slate-400: #77729a;
+  --color-slate-500: #a29ec0;
+  --color-slate-600: #bcb8d6;
+  --color-slate-700: #d2cfe7;
+  --color-slate-800: #e5e3f4;
+  --color-slate-900: #f4f3fc;
+
+  --color-emerald-50: #0f2723;
+  --color-emerald-200: #1f4a40;
+  --color-emerald-300: #7ff0cc;
+  --color-emerald-500: #19c493;
+  --color-emerald-600: #22cc9b;
+  --color-emerald-700: #6fe6c0;
+  --color-emerald-800: #9cf0d6;
+
+  --color-rose-50: #2b1220;
+  --color-rose-200: #5c2238;
+  --color-rose-300: #ff9fb1;
+  --color-rose-500: #ff4f71;
+  --color-rose-600: #f2506f;
+  --color-rose-700: #ff8ea3;
+  --color-rose-800: #ffb4c2;
+
+  --color-amber-50: #2a2010;
+  --color-amber-200: #5a4415;
+  --color-amber-600: #f6be4c;
+  --color-amber-800: #f8cf78;
+  --color-amber-900: #fadc98;
+
+  --color-sky-50: #102438;
+  --color-violet-50: #1f1840;
+  --color-indigo-50: #1a1a42;
+  --color-teal-50: #0f2a2a;
+  --color-orange-50: #2c1a10;
+  --color-pink-50: #2c1428;
+  --color-sky-600: #5ab8ff;
+  --color-violet-600: #b29cff;
+  --color-indigo-600: #9aa6ff;
+  --color-teal-600: #4fe0cf;
+  --color-orange-600: #ff9a5c;
+  --color-pink-600: #ff86c8;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+/* Hiasan yang menjorok keluar tidak boleh membuat halaman bisa digeser ke samping */
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
   @apply bg-paper text-slate-800 antialiased;
   font-variant-numeric: tabular-nums;
+  background-image:
+    radial-gradient(60rem 40rem at -10% -10%, rgb(124 92 255 / 0.16), transparent 60%),
+    radial-gradient(50rem 30rem at 110% 110%, rgb(79 179 255 / 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Titik halftone ala panel manga, samar di seluruh latar */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(160deg, black, transparent 70%);
 }
 
 h1,
@@ -38,14 +127,79 @@ h2 {
   letter-spacing: -0.015em;
 }
 
+.font-display {
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+
+::selection {
+  background: rgb(124 92 255 / 0.45);
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-brand-500);
+  outline: 2px solid var(--color-aura);
   outline-offset: 2px;
 }
 
+/* Teks grafik memakai warna teks, bukan warna seri */
+.recharts-cartesian-axis-tick-value { fill: var(--color-slate-500); }
+.recharts-legend-item-text { color: var(--color-slate-600) !important; }
+.recharts-tooltip-cursor { fill: rgb(255 255 255 / 0.04); stroke: rgb(255 255 255 / 0.15); }
+.recharts-pie-sector path { stroke: var(--color-surface); }
+
 .input {
-  @apply w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition-[border-color,box-shadow] focus:border-brand-500 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100;
+  @apply w-full rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-ink outline-none transition-[border-color,box-shadow] placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/25 disabled:bg-slate-100;
 }
+
+/* ---------- Aura: garis energi yang berputar di tepi panel utama ---------- */
+@property --aura-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes aura-spin {
+  to { --aura-angle: 360deg; }
+}
+/* Di layer components supaya kelas posisi (fixed, absolute) tetap menang */
+@layer components {
+  .aura {
+    position: relative;
+    isolation: isolate;
+    box-shadow: 0 20px 60px -24px rgb(124 92 255 / 0.55);
+  }
+}
+.aura::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(from var(--aura-angle), transparent 0 55%, var(--color-brand-500) 72%, var(--color-aura) 82%, transparent 92%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: aura-spin 5s linear infinite;
+}
+
+/* Garis kecepatan ala manga di belakang ilustrasi */
+.speed-lines {
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 255 255 / 0.05) 0deg 1.2deg, transparent 1.2deg 7deg);
+  mask-image: radial-gradient(circle, transparent 18%, black 45%, transparent 72%);
+}
+
+/* Lingkaran segel berputar */
+@keyframes seal-cw { to { transform: rotate(360deg); } }
+@keyframes seal-ccw { to { transform: rotate(-360deg); } }
+.seal-cw { transform-origin: center; transform-box: fill-box; animation: seal-cw 24s linear infinite; }
+.seal-ccw { transform-origin: center; transform-box: fill-box; animation: seal-ccw 16s linear infinite; }
+.seal-fast .seal-cw { animation-duration: 2.4s; }
+.seal-fast .seal-ccw { animation-duration: 1.6s; }
+
+/* Cap stempel muncul seperti dicapkan */
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.8) rotate(-18deg); }
+  60% { opacity: 1; transform: scale(0.92) rotate(-8deg); }
+}
+.stamp-in { animation: stamp 0.45s 0.1s cubic-bezier(0.3, 0.9, 0.3, 1) backwards; }
 
 /* ---------- Animasi ----------
    fill-mode "backwards" supaya setelah selesai tidak ada transform yang tersisa
@@ -84,7 +238,7 @@ h2 {
 
 /* Kotak yang bisa diklik sedikit terangkat saat disentuh kursor */
 .tile-link { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
-.tile-link:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -12px rgb(15 39 66 / 0.25); border-color: var(--color-brand-200); }
+.tile-link:hover { transform: translateY(-3px); box-shadow: 0 16px 40px -16px rgb(124 92 255 / 0.55); border-color: var(--color-brand-200); }
 
 /* Muncul saat digulir ke layar (halaman depan) */
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -126,7 +280,7 @@ h2 {
 .ping-soft { animation: ping-soft 2s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo-spin, .logo-spin path, .float, .glow, .ping-soft { animation: none !important; }
+  .logo-spin, .logo-spin path, .float, .glow, .ping-soft, .seal-cw, .seal-ccw, .aura::after { animation: none !important; }
   *,
   *::before,
   *::after {

@@ -81,17 +81,17 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen md:flex">
-      <aside className={`sticky top-0 bg-ink text-white md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto ${open ? 'z-[60]' : 'z-40'}`}>
+      <aside className={`sticky top-0 bg-hero text-white md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto ${open ? 'z-[60]' : 'z-40'}`}>
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:pt-6 md:pb-5">
-          <span className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
+          <span className="flex items-center gap-2.5 font-display text-xl">
             <Logo />
             FinCycle
-            {profile.is_admin && <span className="rounded-md bg-gold px-1.5 py-0.5 text-[11px] font-bold text-ink">Admin</span>}
+            {profile.is_admin && <span className="rounded-md bg-gold px-1.5 py-0.5 text-[11px] font-bold text-night">Admin</span>}
           </span>
           {!desktop && (
             <span className="flex items-center gap-2">
               <Link to="/profil" aria-label="Profil saya" className="rounded-full ring-2 ring-white/15">
-                <Avatar name={profile.name || user.email} src={avatarUrl} className="h-9 w-9 bg-gold! text-xs text-ink!" />
+                <Avatar name={profile.name || user.email} src={avatarUrl} className="h-9 w-9 bg-gold! text-xs text-night!" />
               </Link>
               <button type="button" className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-white/10 transition hover:bg-white/15 active:scale-95" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
                 <Burger open={open} />
@@ -114,7 +114,7 @@ export default function Layout() {
               </NavLink>
             ))}
             <NavLink to="/profil" className="mt-4 flex items-center gap-3 rounded-xl border border-white/10 p-2.5 transition-colors hover:bg-white/5">
-              <Avatar name={profile.name || user.email} src={avatarUrl} className="h-9 w-9 bg-gold! text-xs text-ink!" />
+              <Avatar name={profile.name || user.email} src={avatarUrl} className="h-9 w-9 bg-gold! text-xs text-night!" />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold">{name}</span>
                 <span className="block truncate text-xs text-white/60">{user.email}</span>
@@ -130,12 +130,12 @@ export default function Layout() {
         {/* Panel menu HP */}
         {!desktop && open && (
           <div className="fixed inset-0 z-50">
-            <button type="button" aria-label="Tutup menu" className="fade-in absolute inset-0 h-full w-full cursor-default bg-ink/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
+            <button type="button" aria-label="Tutup menu" className="fade-in absolute inset-0 h-full w-full cursor-default bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
             <nav aria-label="Menu utama" className="slide-in absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col overflow-y-auto rounded-l-[2rem] bg-paper text-slate-800 shadow-2xl">
-              <div className="relative overflow-hidden rounded-bl-[2rem] bg-ink p-5 pb-6 text-white">
+              <div className="relative overflow-hidden rounded-bl-[2rem] bg-hero p-5 pb-6 text-white">
                 <div aria-hidden="true" className="glow absolute -top-16 -right-16 h-48 w-48 rounded-full bg-brand-500/40 blur-3xl" />
                 <div className="relative flex items-start justify-between">
-                  <Avatar name={profile.name || user.email} src={avatarUrl} className="h-16 w-16 bg-gold! text-xl text-ink! ring-4 ring-white/10" />
+                  <Avatar name={profile.name || user.email} src={avatarUrl} className="h-16 w-16 bg-gold! text-xl text-night! ring-4 ring-white/10" />
                   <button type="button" aria-label="Tutup" onClick={() => setOpen(false)} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-white/10 hover:bg-white/15">
                     <Burger open />
                   </button>
@@ -152,7 +152,7 @@ export default function Layout() {
                     to={to}
                     end={to === '/admin'}
                     onClick={() => setOpen(false)}
-                    className={({ isActive }) => `flex flex-col items-center gap-2 rounded-2xl border p-3 text-center text-xs font-semibold transition active:scale-95 ${isActive ? 'border-brand-200 bg-white text-ink shadow-md shadow-brand-600/10' : 'border-transparent bg-white/60 text-slate-600 hover:bg-white'}`}
+                    className={({ isActive }) => `flex flex-col items-center gap-2 rounded-2xl border p-3 text-center text-xs font-semibold transition active:scale-95 ${isActive ? 'border-brand-200 bg-surface text-ink shadow-md shadow-brand-600/10' : 'border-transparent bg-surface/70 text-slate-600 hover:bg-surface'}`}
                   >
                     {({ isActive }) => (
                       <>
@@ -167,7 +167,7 @@ export default function Layout() {
               </div>
 
               <div className="mt-auto space-y-2 p-4 pt-6">
-                <NavLink to="/profil" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl bg-white p-3.5 text-sm font-semibold text-ink">
+                <NavLink to="/profil" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl bg-surface p-3.5 text-sm font-semibold text-ink">
                   <Icon name="user" className="h-5 w-5 text-brand-600" />
                   Profil
                   <Icon name="chevronRight" className="ml-auto h-4 w-4 text-slate-400" />
@@ -182,13 +182,13 @@ export default function Layout() {
         )}
       </aside>
       {!profile.is_admin && !open && (
-        <nav aria-label="Menu cepat" className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-2xl bg-ink/95 px-2 py-1.5 text-white shadow-xl shadow-ink/30 backdrop-blur md:hidden">
+        <nav aria-label="Menu cepat" className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-2xl bg-hero/90 px-2 py-1.5 text-white shadow-xl shadow-black/30 backdrop-blur md:hidden">
           {[['/dashboard', 'Beranda', 'home'], ['/transaksi', 'Transaksi', 'swap']].map(([to, label, icon]) => (
             <NavLink key={to} to={to} className={({ isActive }) => `flex w-16 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] transition-colors ${isActive ? 'text-gold' : 'text-white/70'}`}>
               <Icon name={icon} />{label}
             </NavLink>
           ))}
-          <Link to="/transaksi?tambah=1" aria-label="Tambah transaksi" className="-mt-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold text-ink shadow-lg shadow-gold/30 transition active:scale-95">
+          <Link to="/transaksi?tambah=1" aria-label="Tambah transaksi" className="-mt-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold text-night shadow-lg shadow-gold/30 transition active:scale-95">
             <Icon name="plus" className="h-7 w-7" />
           </Link>
           {[['/tabungan', 'Tabungan', 'target'], ['/laporan', 'Laporan', 'chart']].map(([to, label, icon]) => (

@@ -44,7 +44,7 @@ export default function TransactionForm({ initial, defaultType = 'pengeluaran', 
       <Alert>{error}</Alert>
       <div role="radiogroup" aria-label="Jenis" className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1">
         {[['pengeluaran', 'Pengeluaran', 'out'], ['pemasukan', 'Pemasukan', 'in']].map(([value, label, icon]) => (
-          <label key={value} className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition ${form.type === value ? (value === 'pemasukan' ? 'bg-white text-emerald-700 shadow-sm' : 'bg-white text-rose-700 shadow-sm') : 'text-slate-500 hover:text-slate-700'}`}>
+          <label key={value} className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition ${form.type === value ? (value === 'pemasukan' ? 'bg-surface text-emerald-700 shadow-sm' : 'bg-surface text-rose-700 shadow-sm') : 'text-slate-500 hover:text-slate-700'}`}>
             <input type="radio" name="jenis" value={value} checked={form.type === value} onChange={set('type')} className="sr-only" />
             <Icon name={icon} className="h-4 w-4" />
             {label}

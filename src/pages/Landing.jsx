@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth'
-import { CycleRing, Logo } from '../components/Brand'
+import { CycleRing, HeroSeal, Logo, Stamp } from '../components/Brand'
 import Icon from '../components/Icons'
 
 export const FEATURES = [
@@ -20,7 +20,7 @@ export const PublicHeader = () => {
   const { session } = useAuth()
   return (
     <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 p-4">
-      <Link to="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink">
+      <Link to="/" className="flex items-center gap-2 font-display text-xl text-ink">
         <Logo />
         FinCycle
       </Link>
@@ -90,7 +90,8 @@ export default function Landing() {
       <PublicHeader />
       <section className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-10 md:grid-cols-2 md:py-16">
         <div className="page-in">
-          <h1 className="text-4xl leading-[1.12] font-extrabold text-ink md:text-5xl">Kelola keuangan pribadi dengan rapi</h1>
+          <Stamp char="金" label="uang" className="mb-6 h-16 w-16 text-[2.8rem]" />
+          <h1 className="font-display text-[2.6rem] leading-[1.08] text-ink md:text-6xl">Kelola keuangan pribadi dengan rapi</h1>
           <p className="mt-5 max-w-md text-lg text-slate-600">
             Gaji masuk, tagihan keluar, lalu berulang bulan depan. Catat semuanya dan lihat berapa yang benar-benar masih bisa dipakai.
           </p>
@@ -101,9 +102,11 @@ export default function Landing() {
             <Link to="/login" className="font-semibold text-brand-600 hover:underline">Sudah punya akun</Link>
           </div>
         </div>
-        <figure className="pop-in">
-          <div className="relative flex flex-col items-center gap-5 overflow-hidden rounded-3xl bg-ink p-8 text-white">
+        <figure className="pop-in relative">
+          <div aria-hidden="true" className="speed-lines pointer-events-none absolute -inset-24" />
+          <div className="relative flex flex-col items-center gap-5 overflow-hidden rounded-3xl bg-hero p-8 text-white aura">
             <div aria-hidden="true" className="glow pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-brand-500/40 blur-3xl" />
+            <HeroSeal className="top-1/2 left-1/2 -translate-x-1/2 -translate-y-[62%] opacity-[0.22]!" />
             <CycleRing progress={17 / 31} size={200} stroke={16}>
               <span className="text-xs text-white/70">Aman dibelanjakan</span>
               <span className="mt-1 text-2xl font-extrabold">Rp 1.850.000</span>
@@ -117,11 +120,11 @@ export default function Landing() {
           <figcaption className="mt-2 text-center text-xs text-slate-500">Contoh tampilan dengan angka karangan</figcaption>
         </figure>
       </section>
-      <section className="border-t border-slate-200 bg-white">
+      <section className="border-t border-slate-200 bg-surface">
         <div ref={bento} className="mx-auto max-w-5xl px-4 py-14">
-          <h2 className="reveal max-w-md text-3xl font-extrabold text-ink">Semua yang biasa bikin bingung di akhir bulan</h2>
+          <h2 className="reveal max-w-md font-display text-3xl leading-tight text-ink md:text-4xl">Semua yang biasa bikin bingung di akhir bulan</h2>
           <div className="mt-8 grid auto-rows-[minmax(150px,auto)] grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-            <Tile className="col-span-2 row-span-2 bg-ink text-white" title="Transaksi & kategori" text="Catat sekali, cari dan saring kapan saja." dark>
+            <Tile className="col-span-2 row-span-2 bg-hero text-white" title="Transaksi & kategori" text="Catat sekali, cari dan saring kapan saja." dark>
               <ul className="mt-5 space-y-2">
                 {[['Gaji', '+Rp 4.500.000', 'text-emerald-300'], ['Kos', '-Rp 900.000', ''], ['Makan siang', '-Rp 35.000', ''], ['Freelance', '+Rp 750.000', 'text-emerald-300']].map(([n, v, c], i) => (
                   <li key={n} className="reveal flex items-center justify-between rounded-xl bg-white/[0.07] px-3 py-2.5 text-sm" style={{ transitionDelay: `${0.15 + i * 0.08}s` }}>
@@ -132,7 +135,7 @@ export default function Landing() {
             </Tile>
             <Tile className="col-span-2" title="Cicilan" text="Sisa dan jatuh tempo berikutnya, tanpa hitung manual.">
               <div className="mt-4 flex items-center gap-3">
-                <CycleRing progress={4 / 6} size={56} stroke={6} track="#e8edf3" color="var(--color-brand-600)">
+                <CycleRing progress={4 / 6} size={56} stroke={6} track="rgb(255 255 255 / 0.08)" color="var(--color-brand-600)">
                   <span className="text-xs font-bold text-ink">4/6</span>
                 </CycleRing>
                 <span className="text-sm text-slate-600">HP baru · sisa Rp 800.000</span>

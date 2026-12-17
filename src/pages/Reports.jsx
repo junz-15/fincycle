@@ -55,7 +55,7 @@ export default function Reports() {
       </Card>
 
       <div className="grid gap-3 md:grid-cols-[1.3fr_2fr]">
-        <div className="rounded-2xl bg-ink p-5 text-white">
+        <div className="rounded-2xl bg-hero p-5 text-white aura">
           <p className="text-sm text-white/70">Selisih periode ini</p>
           <p className="mt-1 text-3xl font-extrabold"><Money value={total.pemasukan - total.pengeluaran - total.cicilan} /></p>
           <p className="mt-2 text-xs text-white/60">{periode}</p>

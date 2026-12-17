@@ -83,7 +83,7 @@ export default function Transactions() {
             type="button"
             aria-pressed={showDates}
             onClick={() => setShowDates(!showDates)}
-            className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl border px-3.5 text-sm font-semibold transition ${showDates || dated ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'}`}
+            className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl border px-3.5 text-sm font-semibold transition ${showDates || dated ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 bg-surface text-slate-600 hover:bg-slate-50'}`}
           >
             <Icon name="calendar" className="h-[18px] w-[18px]" />
             <span className="hidden sm:inline">Tanggal</span>
@@ -96,14 +96,14 @@ export default function Transactions() {
               type="button"
               aria-pressed={filter.type === value}
               onClick={() => update('type', value)}
-              className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 ${filter.type === value ? 'bg-ink text-white shadow-md shadow-ink/20' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300'}`}
+              className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 ${filter.type === value ? 'bg-hero text-white shadow-md shadow-black/20' : 'bg-surface text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300'}`}
             >
               {label}
             </button>
           ))}
         </div>
         {showDates && (
-          <div className="page-in grid grid-cols-2 gap-3 rounded-2xl border border-slate-200/80 bg-white p-3">
+          <div className="page-in grid grid-cols-2 gap-3 rounded-2xl border border-slate-200/80 bg-surface p-3">
             <Field label="Dari tanggal"><input className="input" type="date" value={filter.from} onChange={(e) => update('from', e.target.value)} /></Field>
             <Field label="Sampai tanggal"><input className="input" type="date" value={filter.to} onChange={(e) => update('to', e.target.value)} /></Field>
             {dated && <button type="button" onClick={() => { update('from', ''); update('to', '') }} className="col-span-2 cursor-pointer text-left text-sm font-semibold text-brand-600">Hapus filter tanggal</button>}

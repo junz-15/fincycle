@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { fetchAll, unwrap, useAction, useLoad } from '../lib/data'
 import { monthRange, rupiah, thisMonth } from '../lib/format'
-import { CycleRing } from '../components/Brand'
+import { CycleRing, HeroSeal } from '../components/Brand'
 import Icon from '../components/Icons'
 import Money from '../components/Money'
 import { Alert, Button, Field, Loading, Modal, PageHeader, StatusChip } from '../components/ui'
@@ -64,8 +64,9 @@ export default function Budgets() {
       {loading && !data && <Loading />}
 
       {items.length > 0 && (
-        <div className="page-in relative mb-5 grid items-center gap-5 overflow-hidden rounded-[2rem] bg-ink p-5 text-white sm:grid-cols-[auto_1fr] md:p-7">
+        <div className="page-in relative mb-5 grid items-center gap-5 overflow-hidden rounded-[2rem] bg-hero p-5 text-white sm:grid-cols-[auto_1fr] md:p-7 aura">
           <div aria-hidden="true" className="glow absolute -right-16 -bottom-24 h-64 w-64 rounded-full bg-brand-500/40 blur-3xl" />
+          <HeroSeal />
           <div className="justify-self-center">
             <CycleRing progress={totalSpent / totalLimit} size={128} stroke={12} color={COLOR[tone(totalSpent / totalLimit)]}>
               <span className="text-2xl font-extrabold">{Math.round((totalSpent / totalLimit) * 100)}%</span>
@@ -89,7 +90,7 @@ export default function Budgets() {
       )}
 
       {data && !items.length && (
-        <div className="page-in flex flex-col items-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-white px-6 py-12 text-center">
+        <div className="page-in flex flex-col items-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-surface px-6 py-12 text-center">
           <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50 text-orange-600"><Icon name="gauge" className="h-8 w-8" /></span>
           <p className="mt-4 text-lg font-bold text-ink">Belum ada anggaran untuk bulan ini.</p>
           <p className="mt-1 max-w-xs text-sm text-slate-500">Tentukan batas pengeluaran per kategori, nanti kamu diingatkan kalau hampir habis.</p>
@@ -101,9 +102,9 @@ export default function Budgets() {
         {items.map((b) => {
           const t = tone(b.ratio)
           return (
-            <article key={b.id} className="rounded-3xl border border-slate-200/80 bg-white p-5">
+            <article key={b.id} className="rounded-3xl border border-slate-200/80 bg-surface p-5">
               <div className="flex items-start gap-4">
-                <CycleRing progress={b.ratio} size={72} stroke={8} track="#eef2f6" color={COLOR[t]}>
+                <CycleRing progress={b.ratio} size={72} stroke={8} track="rgb(255 255 255 / 0.08)" color={COLOR[t]}>
                   <span className="text-sm font-extrabold text-ink">{Math.round(b.ratio * 100)}%</span>
                 </CycleRing>
                 <div className="min-w-0 flex-1">

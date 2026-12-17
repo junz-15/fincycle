@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { rupiah, tanggal, today } from '../lib/format'
+import { HeroSeal } from '../components/Brand'
 import Icon from '../components/Icons'
 import Money from '../components/Money'
 import { Alert, Button, Field, Loading, Modal, PageHeader } from '../components/ui'
@@ -115,8 +116,9 @@ export default function Installments() {
             const total = data.reduce((t, c) => t + Number(c.price), 0)
             const paid = data.reduce((t, c) => t + Number(c.paid), 0)
             return (
-              <div className="page-in relative mb-5 overflow-hidden rounded-[2rem] bg-ink p-5 text-white md:p-7">
+              <div className="page-in relative mb-5 overflow-hidden rounded-[2rem] bg-hero p-5 text-white md:p-7 aura">
                 <div aria-hidden="true" className="glow absolute -top-24 -right-16 h-64 w-64 rounded-full bg-brand-500/40 blur-3xl" />
+          <HeroSeal />
                 <div className="relative flex flex-wrap items-end justify-between gap-4">
                   <div>
                     <p className="text-sm text-white/70">Total sisa cicilan</p>
@@ -124,7 +126,7 @@ export default function Installments() {
                   </div>
                   <div className="flex gap-2 text-xs font-semibold">
                     <span className="rounded-full bg-white/10 px-3 py-1.5">{data.filter((c) => c.remaining > 0).length} berjalan</span>
-                    <span className="rounded-full bg-emerald-500/25 px-3 py-1.5 text-emerald-200">{data.filter((c) => c.remaining <= 0).length} lunas</span>
+                    <span className="rounded-full bg-emerald-500/25 px-3 py-1.5 text-emerald-300">{data.filter((c) => c.remaining <= 0).length} lunas</span>
                   </div>
                 </div>
                 <div className="relative mt-5 h-2.5 overflow-hidden rounded-full bg-white/10">
@@ -136,7 +138,7 @@ export default function Installments() {
           })()}
 
           {!data?.length && (
-            <div className="page-in flex flex-col items-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-white px-6 py-12 text-center">
+            <div className="page-in flex flex-col items-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-surface px-6 py-12 text-center">
               <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-indigo-50 text-indigo-600"><Icon name="card" className="h-8 w-8" /></span>
               <p className="mt-4 text-lg font-bold text-ink">Belum ada cicilan.</p>
               <p className="mt-1 max-w-xs text-sm text-slate-500">Tambahkan barang yang sedang kamu cicil supaya jatuh temponya terpantau.</p>
@@ -148,7 +150,7 @@ export default function Installments() {
               const lunas = c.remaining <= 0
               const late = !lunas && c.next_due_date < today()
               return (
-                <article key={c.id} className={`relative overflow-hidden rounded-[1.75rem] p-5 text-white shadow-lg ${lunas ? 'bg-linear-to-br from-emerald-700 to-teal-800 shadow-emerald-900/20' : 'bg-linear-to-br from-ink via-brand-700 to-brand-600 shadow-brand-900/20'}`}>
+                <article key={c.id} className={`relative overflow-hidden rounded-[1.75rem] p-5 text-white shadow-lg ${lunas ? 'bg-linear-to-br from-[#0d5a48] to-[#0a3a3c] shadow-emerald-900/30' : 'aura bg-linear-to-br from-hero via-[#2c1b74] to-[#4a2fd0] shadow-brand-900/20'}`}>
                   <div aria-hidden="true" className="absolute -right-10 -bottom-16 h-48 w-48 rounded-full border-[18px] border-white/[0.06]" />
                   <div aria-hidden="true" className="absolute -top-8 right-16 h-24 w-24 rounded-full border-[10px] border-white/[0.05]" />
                   <div className="relative flex items-start justify-between gap-3">
@@ -183,13 +185,13 @@ export default function Installments() {
                         <span>Lunas</span>
                       </span>
                     ) : (
-                      <span className={`flex items-center gap-1.5 text-sm ${late ? 'font-bold text-rose-200' : 'text-white/80'}`}>
+                      <span className={`flex items-center gap-1.5 text-sm ${late ? 'font-bold text-rose-300' : 'text-white/80'}`}>
                         <Icon name={late ? 'alert' : 'clock'} className="h-4 w-4" />
                         {late ? 'Terlambat' : 'Jatuh tempo'} {tanggal(c.next_due_date)}
                       </span>
                     )}
                     {!lunas && (
-                      <Button onClick={() => setPaying(c)} className="bg-gold! text-ink! hover:brightness-105">Bayar</Button>
+                      <Button onClick={() => setPaying(c)} className="bg-gold! text-night! hover:brightness-105">Bayar</Button>
                     )}
                   </div>
                 </article>

@@ -38,7 +38,7 @@ export default function About() {
           <h2 className="mb-4 text-xl font-bold text-ink">Tim Kelompok 26</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {TEAM.map(([name, role]) => (
-              <div key={name} className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4">
+              <div key={name} className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-surface p-4">
                 <Avatar name={name} />
                 <div className="min-w-0">
                   <p className="font-semibold text-ink">{name}</p>

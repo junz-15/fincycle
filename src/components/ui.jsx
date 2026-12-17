@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { TYPE_COLOR, TYPE_LABEL } from '../lib/format'
-import { LogoLoader } from './Brand'
+import { useLocation } from 'react-router'
+import { LogoLoader, Stamp } from './Brand'
 import Icon from './Icons'
 
 export function Button({ variant = 'primary', className = '', type = 'button', ...props }) {
   const style = {
-    primary: 'bg-brand-600 text-white hover:bg-brand-700',
-    secondary: 'border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50',
-    danger: 'bg-rose-600 text-white hover:brightness-110',
+    primary: 'bg-brand-600 text-white shadow-[0_8px_24px_-10px_rgb(124_92_255/0.9)] hover:bg-brand-700 hover:shadow-[0_10px_30px_-8px_rgb(124_92_255/0.95)]',
+    secondary: 'border border-slate-300 bg-surface text-slate-700 hover:border-slate-400 hover:bg-slate-50',
+    danger: 'bg-rose-600 text-white shadow-[0_8px_24px_-10px_rgb(242_80_111/0.9)] hover:brightness-110',
     link: 'px-0! py-0! text-brand-600 hover:underline',
     linkDanger: 'px-0! py-0! text-rose-600 hover:underline',
   }[variant]
@@ -21,7 +22,7 @@ export function Button({ variant = 'primary', className = '', type = 'button', .
 }
 
 export const Card = ({ title, action, className = '', children }) => (
-  <section className={`rounded-2xl border border-slate-200/80 bg-white p-4 md:p-5 ${className}`}>
+  <section className={`rounded-2xl border border-slate-200/80 bg-surface p-4 md:p-5 ${className}`}>
     {(title || action) && (
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="font-bold text-ink">{title}</h2>
@@ -32,12 +33,26 @@ export const Card = ({ title, action, className = '', children }) => (
   </section>
 )
 
-export const PageHeader = ({ title, children }) => (
-  <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <h1 className="text-2xl font-extrabold text-ink md:text-[1.75rem]">{title}</h1>
-    <div className="flex flex-wrap items-center gap-2">{children}</div>
-  </div>
-)
+const STAMPS = {
+  '/dashboard': ['金', 'uang'], '/transaksi': ['流', 'arus'], '/kalender': ['暦', 'kalender'],
+  '/cicilan': ['返', 'membayar kembali'], '/rutin': ['環', 'siklus'], '/tabungan': ['貯', 'menabung'],
+  '/anggaran': ['算', 'menghitung'], '/kategori': ['類', 'jenis'], '/laporan': ['報', 'laporan'],
+  '/profil': ['我', 'diri sendiri'], '/admin': ['管', 'mengelola'],
+}
+
+export function PageHeader({ title, children }) {
+  const { pathname } = useLocation()
+  const stamp = STAMPS[`/${pathname.split('/')[1]}`]
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3.5">
+        {stamp && <Stamp char={stamp[0]} label={stamp[1]} />}
+        <h1 className="font-display text-[1.7rem] leading-tight text-ink md:text-[2rem]">{title}</h1>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
+    </div>
+  )
+}
 
 export const IconInput = ({ icon, children, end }) => (
   <div className="relative">
@@ -174,8 +189,8 @@ export function Modal({ title, onClose, children }) {
 
   return (
     <div className="fade-in fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <button type="button" aria-label="Tutup latar" tabIndex={-1} className="absolute inset-0 h-full w-full cursor-default bg-ink/60 backdrop-blur-sm" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={title} className="sheet-in relative max-h-[92vh] w-full overflow-y-auto rounded-t-[1.75rem] bg-white p-5 pb-8 shadow-2xl sm:max-w-md sm:rounded-3xl sm:pb-6">
+      <button type="button" aria-label="Tutup latar" tabIndex={-1} className="absolute inset-0 h-full w-full cursor-default bg-black/65 backdrop-blur-sm" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label={title} className="sheet-in relative max-h-[92vh] w-full overflow-y-auto rounded-t-[1.75rem] bg-surface p-5 pb-8 shadow-2xl sm:max-w-md sm:rounded-3xl sm:pb-6">
         <span aria-hidden="true" className="mx-auto -mt-1 mb-3 block h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-extrabold text-ink">{title}</h2>

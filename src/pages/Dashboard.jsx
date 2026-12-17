@@ -4,7 +4,7 @@ import { fetchAll, unwrap, useLoad } from '../lib/data'
 import {
   daysInMonth, dueThrough, monthRange, recurringThrough, namaBulan, parseDate, rupiah, sumByType, tanggal, thisMonth, toDateString, TYPE_COLOR,
 } from '../lib/format'
-import { CycleRing } from '../components/Brand'
+import { CycleRing, HeroSeal } from '../components/Brand'
 import Calendar from '../components/Calendar'
 import Money from '../components/Money'
 import { CategoryChart, DailyChart } from '../components/Charts'
@@ -107,8 +107,9 @@ export default function Dashboard() {
 
       <div className="stagger grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {/* Kartu utama: 2 x 2 */}
-        <div className="relative col-span-2 overflow-hidden rounded-3xl bg-ink p-5 text-white md:p-6 lg:row-span-2">
+        <div className="relative col-span-2 overflow-hidden rounded-3xl bg-hero p-5 text-white md:p-6 lg:row-span-2 aura">
           <div aria-hidden="true" className="glow pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-500/40 blur-3xl" />
+          <HeroSeal />
           <div className="relative flex h-full flex-col gap-5">
             <div className="flex items-start justify-between gap-4">
               <section>
@@ -146,7 +147,7 @@ export default function Dashboard() {
         <Stat label="Pengeluaran bulan ini" value={<Money value={total.pengeluaran} />} accent={TYPE_COLOR.pengeluaran} />
         <Stat label="Cicilan bulan ini" value={<Money value={total.cicilan} />} accent={TYPE_COLOR.cicilan} />
 
-        <Link to="/tabungan" className="tile-link flex flex-col rounded-2xl border border-slate-200/80 bg-white p-4 md:p-5">
+        <Link to="/tabungan" className="tile-link flex flex-col rounded-2xl border border-slate-200/80 bg-surface p-4 md:p-5">
           <p className="flex items-center gap-2 text-sm text-slate-500"><Icon name="target" className="h-4 w-4" />Tabungan</p>
           {goal ? (
             <>

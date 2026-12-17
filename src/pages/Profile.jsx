@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { removeAvatar, uploadAvatar } from '../lib/avatar'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { rupiah, tanggal, toDateString } from '../lib/format'
+import { HeroSeal } from '../components/Brand'
 import Icon from '../components/Icons'
 import OpeningBalance from '../components/OpeningBalance'
 import { Alert, Avatar, Button, Field, Modal, PageHeader, PasswordInput } from '../components/ui'
@@ -115,22 +116,23 @@ export default function Profile() {
 
       <div className="grid items-start gap-4 lg:grid-cols-[360px_1fr]">
         {/* Kartu identitas */}
-        <div className="page-in relative overflow-hidden rounded-[2rem] bg-ink text-white lg:sticky lg:top-8">
+        <div className="page-in relative overflow-hidden rounded-[2rem] bg-hero text-white lg:sticky lg:top-8 aura">
           <div aria-hidden="true" className="h-28 bg-[radial-gradient(circle_at_20%_20%,var(--color-brand-500),transparent_60%),radial-gradient(circle_at_90%_10%,rgb(242_184_75/0.45),transparent_50%)]" />
           <div aria-hidden="true" className="glow absolute top-24 -left-20 h-56 w-56 rounded-full bg-brand-500/25 blur-3xl" />
+          <HeroSeal />
           <div className="relative -mt-14 flex flex-col items-center px-5 pb-6 text-center">
             <div className="relative">
               <Avatar
                 name={profile.name || user.email}
                 src={avatarUrl}
-                className={`h-28 w-28 bg-gold! text-3xl text-ink! ring-[6px] ring-ink transition-opacity ${photo.busy ? 'opacity-50' : ''}`}
+                className={`h-28 w-28 bg-gold! text-3xl text-night! ring-[6px] ring-hero transition-opacity ${photo.busy ? 'opacity-50' : ''}`}
               />
               <button
                 type="button"
                 onClick={() => fileInput.current.click()}
                 disabled={photo.busy}
                 aria-label="Ganti foto profil"
-                className="absolute right-0 bottom-0 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gold text-ink shadow-lg ring-4 ring-ink transition hover:scale-110 active:scale-95 disabled:cursor-wait"
+                className="absolute right-0 bottom-0 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gold text-night shadow-lg ring-4 ring-hero transition hover:scale-110 active:scale-95 disabled:cursor-wait"
               >
                 <Icon name={photo.busy ? 'clock' : 'camera'} className="h-5 w-5" />
               </button>
@@ -139,7 +141,7 @@ export default function Profile() {
             <p className="mt-3 max-w-full truncate text-2xl font-extrabold">{profile.name || 'Tanpa nama'}</p>
             <p className="max-w-full truncate text-sm text-white/65">{user.email}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs font-semibold">
-              <span className="rounded-full bg-gold px-3 py-1 text-ink">{profile.is_admin ? 'Admin' : 'Pengguna'}</span>
+              <span className="rounded-full bg-gold px-3 py-1 text-night">{profile.is_admin ? 'Admin' : 'Pengguna'}</span>
               <span className="rounded-full bg-white/10 px-3 py-1">Sejak {joined}</span>
             </div>
             {counts && (
@@ -229,7 +231,7 @@ export default function Profile() {
 const Group = ({ title, children }) => (
   <section>
     <h2 className="mb-2 px-1 text-sm font-semibold text-slate-500">{title}</h2>
-    <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white">{children}</div>
+    <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-surface">{children}</div>
   </section>
 )
 
