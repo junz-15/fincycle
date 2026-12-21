@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
 import { TYPE_LABEL } from '../lib/format'
 import { MonthlyChart, toMonthlyData } from '../components/Charts'
+import QuickEntry from '../components/QuickEntry'
 import TransactionForm from '../components/TransactionForm'
 import TransactionList, { TransactionDetail } from '../components/TransactionList'
 import Icon from '../components/Icons'
@@ -70,6 +71,7 @@ export default function Transactions() {
       <PageHeader title="Transaksi">
         <Button onClick={() => setEditing({})} className="flex items-center gap-1.5"><Icon name="plus" className="h-4 w-4" />Tambah</Button>
       </PageHeader>
+      <QuickEntry onSaved={reload} />
       <Alert>{error || action.error}</Alert>
 
       {/* Pencarian dan filter */}

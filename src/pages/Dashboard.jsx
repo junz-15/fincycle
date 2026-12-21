@@ -8,6 +8,7 @@ import { CycleRing, HeroSeal } from '../components/Brand'
 import Calendar from '../components/Calendar'
 import Money from '../components/Money'
 import { CategoryChart, DailyChart } from '../components/Charts'
+import QuickEntry from '../components/QuickEntry'
 import TransactionList from '../components/TransactionList'
 import Icon from '../components/Icons'
 import { Alert, Card, Empty, Loading, PageHeader, Progress, Stat, TypeIcon } from '../components/ui'
@@ -32,7 +33,7 @@ async function loadDashboard() {
 
 export default function Dashboard() {
   const navigate = useNavigate()
-  const { data, error, loading } = useLoad(loadDashboard)
+  const { data, error, loading, reload } = useLoad(loadDashboard)
 
   if (error) return <Alert>{error}</Alert>
   if (loading && !data) return <Loading />
@@ -83,6 +84,8 @@ export default function Dashboard() {
       <PageHeader title="Dashboard">
         <span className="text-sm text-slate-500">{namaBulan(month)}</span>
       </PageHeader>
+
+      <QuickEntry onSaved={reload} />
 
       {total.pengeluaran + total.cicilan > total.pemasukan && (
         <Alert type="warning">Pengeluaran dan cicilan bulan ini sudah melebihi pemasukan.</Alert>
