@@ -106,7 +106,7 @@ function extractDate(text, now) {
 }
 
 // ---------- jumlah ----------
-const MONEY_RE = /(?<![\w.,])(rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)?(?![\w])/gi
+const MONEY_RE = /(?<![\w.,])(rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)(?:\s*(rb|ribu|k|jt|juta))?(?![\w])/gi
 
 function findAmounts(text) {
   const found = []
@@ -137,9 +137,9 @@ const EXPENSE_WORDS = /\b(beli|membeli|bayar|membayar|bayarin|jajan|makan|minum|
 function detectType(text) {
   const inc = INCOME_WORDS.exec(text)
   const exp = EXPENSE_WORDS.exec(text)
-  if (inc && (!exp || inc.index < exp.index)) return { type: 'pemasukan', word: inc[0].trim() }
-  if (exp) return { type: 'pengeluaran', word: exp[0].trim() }
-  return { type: 'pengeluaran', word: null }
+  if (inc && (!exp || inc.index < exp.index)) return { type: 'pemasukan', word: inc[0].trim(), at: inc.index }
+  if (exp) return { type: 'pengeluaran', word: exp[0].trim(), at: exp.index }
+  return { type: 'pengeluaran', word: null, at: -1 }
 }
 
 // ---------- kategori ----------
@@ -218,7 +218,7 @@ export function parseQuick(input, { categories = [], now = new Date() } = {}) {
   const amount = distinct.length === 1 ? distinct[0] : null
   for (const a of amounts) mask(a)
 
-  const { type, word } = detectType(lower)
+  const { type, word, at } = detectType(lower)
   const category = pickCategory(lower, type, categories)
 
   let title = cleanTitle(shown)
@@ -235,5 +235,12 @@ export function parseQuick(input, { categories = [], now = new Date() } = {}) {
     date: date?.iso ?? iso(dayStart(now)),
     dateWord: date?.label ?? null,
     category,
+    // Potongan kalimat yang dipahami (untuk disorot di tampilan); koordinatnya mengikuti `text`
+    marks: [
+      ...(at >= 0 ? [{ start: at, end: at + word.length, kind: 'type' }] : []),
+      ...amounts.map((a) => ({ start: a.start, end: a.end, kind: 'amount' })),
+      ...(date ? [{ start: date.start, end: date.end, kind: 'date' }] : []),
+      ...(method ? [{ start: method.start, end: method.end, kind: 'method' }] : []),
+    ].sort((a, b) => a.start - b.start),
   }
 }

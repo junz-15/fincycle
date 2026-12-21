@@ -148,11 +148,11 @@ export default function Savings() {
                   <span className="text-slate-500">dari {rupiah(g.target)}</span>
                 </div>
                 <div className="my-3"><Progress value={g.saved} max={g.target} tone={done ? 'bg-emerald-600' : 'bg-brand-600'} /></div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5 truncate text-xs text-slate-500">
-                    <Icon name="clock" className="h-3.5 w-3.5 shrink-0" />
-                    {estimateSaving(g).text}
-                  </span>
+                <p className="flex items-start gap-1.5 text-xs leading-5 text-slate-500">
+                  <Icon name="clock" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  {estimateSaving(g).text}
+                </p>
+                <div className="mt-3 flex justify-end border-t border-slate-100 pt-3">
                   <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-600">
                     Lihat detail
                     <Icon name="chevronRight" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

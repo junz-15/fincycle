@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { fetchAll, unwrap, useLoad } from '../lib/data'
@@ -29,6 +30,42 @@ async function loadDashboard() {
     supabase.from('savings_status').select('*').order('created_at', { ascending: false }).then(unwrap),
   ])
   return { month, rows, balance: balance.balance, installments, budgets, recent, recurring, goals, hasOpening: !!opening }
+}
+
+const TONE = {
+  error: { dot: 'bg-rose-600', chip: 'bg-rose-50 text-rose-700' },
+  warning: { dot: 'bg-amber-500', chip: 'bg-amber-50 text-amber-800' },
+}
+
+// Satu kartu untuk semua hal yang perlu ditindaklanjuti; tiga teratas dulu, sisanya dilipat
+function Attention({ items }) {
+  const [all, setAll] = useState(false)
+  if (!items.length) return null
+  const sorted = [...items].sort((a, b) => (a.tone === 'error' ? 0 : 1) - (b.tone === 'error' ? 0 : 1))
+  const shown = all ? sorted : sorted.slice(0, 3)
+  const urgent = items.some((i) => i.tone === 'error')
+  return (
+    <section aria-label="Perlu perhatian" className={`page-in mb-5 overflow-hidden rounded-3xl border bg-surface ${urgent ? 'border-rose-200' : 'border-amber-200'}`}>
+      <div className="flex items-center gap-2.5 px-4 pt-3.5 pb-2 md:px-5">
+        <span className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white ${urgent ? 'bg-rose-600' : 'bg-amber-500'}`}>{items.length}</span>
+        <h2 className="font-bold text-ink">Perlu perhatian</h2>
+      </div>
+      <ul className="divide-y divide-slate-100 px-4 pb-2 md:px-5">
+        {shown.map((i) => (
+          <li key={i.key} className="flex items-center gap-3 py-2.5 text-sm">
+            <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${TONE[i.tone].dot}`} />
+            <p className="min-w-0 flex-1 text-slate-700">{i.body}</p>
+            {i.to && <Link to={i.to} className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${TONE[i.tone].chip}`}>{i.action}</Link>}
+          </li>
+        ))}
+      </ul>
+      {items.length > 3 && (
+        <button type="button" onClick={() => setAll((v) => !v)} className="w-full cursor-pointer border-t border-slate-100 py-2 text-xs font-semibold text-brand-600 hover:bg-slate-50">
+          {all ? 'Ringkas' : `Lihat ${items.length - 3} lainnya`}
+        </button>
+      )}
+    </section>
+  )
 }
 
 export default function Dashboard() {
@@ -79,6 +116,34 @@ export default function Dashboard() {
   const goal = goals.find((g) => g.saved < g.target) ?? goals[0]
   const todayStr = toDateString(new Date())
 
+  // Semua peringatan dikumpulkan di satu kartu, bukan ditumpuk sebagai kotak terpisah
+  const attention = [
+    ...(total.pengeluaran + total.cicilan > total.pemasukan
+      ? [{ key: 'over', tone: 'warning', body: <>Pengeluaran dan cicilan bulan ini sudah melebihi pemasukan.</> }]
+      : []),
+    ...due.map((c) => ({
+      key: `due${c.id}`,
+      tone: c.next_due_date < todayStr ? 'error' : 'warning',
+      body: <>Cicilan <strong>{c.item_name}</strong> {c.next_due_date < todayStr ? 'terlambat sejak' : 'jatuh tempo'} {tanggal(c.next_due_date)}.</>,
+      to: '/cicilan',
+      action: 'Bayar',
+    })),
+    ...recurring.filter((r) => r.next_date <= todayStr).map((r) => ({
+      key: `rec${r.id}`,
+      tone: 'warning',
+      body: <><strong>{r.title}</strong> ({rupiah(r.amount)}) tanggal {tanggal(r.next_date)} belum dicatat.</>,
+      to: '/rutin',
+      action: 'Catat',
+    })),
+    ...budgetWarnings.map((b) => ({
+      key: `bud${b.id}`,
+      tone: b.spent > b.limit_amount ? 'error' : 'warning',
+      body: <>Anggaran <strong>{b.categories.name}</strong>: terpakai {rupiah(b.spent)} dari {rupiah(b.limit_amount)}.</>,
+      to: '/anggaran',
+      action: 'Lihat',
+    })),
+  ]
+
   return (
     <>
       <PageHeader title="Dashboard">
@@ -87,26 +152,7 @@ export default function Dashboard() {
 
       <QuickEntry onSaved={reload} />
 
-      {total.pengeluaran + total.cicilan > total.pemasukan && (
-        <Alert type="warning">Pengeluaran dan cicilan bulan ini sudah melebihi pemasukan.</Alert>
-      )}
-      {due.map((c) => (
-        <Alert key={c.id} type={c.next_due_date < toDateString(new Date()) ? 'error' : 'warning'}>
-          Cicilan <strong>{c.item_name}</strong> jatuh tempo {tanggal(c.next_due_date)}.{' '}
-          <Link to="/cicilan" className="underline">Bayar</Link>
-        </Alert>
-      ))}
-      {recurring.filter((r) => r.next_date <= toDateString(new Date())).map((r) => (
-        <Alert key={r.id} type="warning">
-          <strong>{r.title}</strong> ({rupiah(r.amount)}) tanggal {tanggal(r.next_date)} belum dicatat.{' '}
-          <Link to="/rutin" className="underline">Catat</Link>
-        </Alert>
-      ))}
-      {budgetWarnings.map((b) => (
-        <Alert key={b.id} type={b.spent > b.limit_amount ? 'error' : 'warning'}>
-          Anggaran <strong>{b.categories.name}</strong>: terpakai {rupiah(b.spent)} dari {rupiah(b.limit_amount)}.
-        </Alert>
-      ))}
+      <Attention items={attention} />
 
       <div className="stagger grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {/* Kartu utama: 2 x 2 */}

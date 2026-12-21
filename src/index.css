@@ -337,6 +337,37 @@ h2 {
 /* Isian yang diisi otomatis dari scan: cincin lembut sampai diubah pengguna */
 .input.scan-filled { border-color: var(--color-brand-300); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-500) 18%, transparent); }
 
+/* ---------- Catat cepat: tepi menyala saat kolom diketik ---------- */
+.quick::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: conic-gradient(from var(--aura-angle), transparent 0 45%, var(--color-aura) 78%, var(--color-gold) 88%, transparent 96%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: aura-spin 3.5s linear infinite;
+}
+.quick:focus-within::before { opacity: 1; }
+.quick:focus-within { box-shadow: 0 22px 50px -28px color-mix(in srgb, var(--color-aura) 85%, transparent); }
+.quick-field:focus-within { border-color: var(--color-brand-500); }
+.quick-field input:focus-visible { outline: none; }
+/* Potongan kalimat yang berhasil dipahami */
+.qm { border-radius: 0.45rem; padding: 0.08rem 0.32rem; font-weight: 600; color: var(--color-slate-800); }
+.qm-amount { background: color-mix(in srgb, var(--color-gold) 32%, transparent); }
+.qm-date { background: color-mix(in srgb, var(--color-aura) 20%, transparent); }
+.qm-method { background: color-mix(in srgb, var(--color-slate-500) 18%, transparent); }
+.qm-in { background: color-mix(in srgb, var(--color-emerald-600) 20%, transparent); }
+.qm-out { background: color-mix(in srgb, var(--color-rose-600) 18%, transparent); }
+@keyframes ghost-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ghost-in { animation: ghost-swap 0.45s ease-out backwards; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .float { animation: float 5s ease-in-out infinite; }
 
@@ -349,7 +380,7 @@ h2 {
 .ping-soft { animation: ping-soft 2s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo-spin, .logo-spin path, .float, .glow, .ping-soft, .seal-cw, .seal-ccw, .aura::after, .scan-line { animation: none !important; }
+  .logo-spin, .logo-spin path, .float, .glow, .ping-soft, .seal-cw, .seal-ccw, .aura::after, .scan-line, .quick::before { animation: none !important; }
   *,
   *::before,
   *::after {

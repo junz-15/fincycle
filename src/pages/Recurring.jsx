@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { unwrap, useAction, useLoad } from '../lib/data'
-import { rupiah, tanggal, thisMonth, today } from '../lib/format'
+import { ringkas, rupiah, tanggal, thisMonth, today, TYPE_COLOR } from '../lib/format'
 import Icon from '../components/Icons'
 import { Alert, Button, Card, Empty, Field, Loading, Modal, PageHeader, StatusChip, TypeIcon } from '../components/ui'
 
@@ -79,6 +79,8 @@ export default function Recurring() {
   const { data, error, loading, reload } = useLoad(async () =>
     unwrap(await supabase.from('recurring_status').select('*').order('next_date')))
 
+  const sumBy = (type) => (data ?? []).filter((r) => r.type === type).reduce((n, r) => n + Number(r.amount), 0)
+
   async function handle(item, skip) {
     if (skip && !window.confirm(`Lewati "${item.title}" tanggal ${tanggal(item.next_date)} tanpa mencatatnya?`)) return
     await action.run(async () =>
@@ -101,6 +103,29 @@ export default function Recurring() {
       {loading && !data ? <Loading /> : (
         <>
           {!data?.length && <Card><Empty>Belum ada jadwal. Tambahkan gaji, kos, atau langganan bulanan.</Empty></Card>}
+          {data?.length > 0 && (
+            <div className="mb-4 grid grid-cols-3 gap-2 md:gap-3">
+              {[
+                ['Keluar tiap bulan', sumBy('pengeluaran'), TYPE_COLOR.pengeluaran],
+                ['Masuk tiap bulan', sumBy('pemasukan'), TYPE_COLOR.pemasukan],
+                ['Menunggu dicatat', null, null],
+              ].map(([label, value, color]) => (
+                <div key={label} className="rounded-2xl border border-slate-200/80 bg-surface px-3.5 py-3">
+                  <p className="flex items-center gap-1.5 text-xs text-slate-500">
+                    {color && <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />}{label}
+                  </p>
+                  <p className="mt-0.5 truncate text-sm font-bold text-ink tabular-nums md:text-base">
+                    {value === null ? `${data.filter((r) => r.next_date <= today()).length} jadwal` : (
+                      <>
+                        <span className="sm:hidden">Rp {ringkas(value)}</span>
+                        <span className="hidden sm:inline">{rupiah(value)}</span>
+                      </>
+                    )}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="stagger grid gap-4 sm:grid-cols-2">
             {data?.map((r) => {
               const due = r.next_date <= today()
@@ -110,7 +135,7 @@ export default function Recurring() {
                     <TypeIcon type={r.type} />
                     <div className="min-w-0 flex-1">
                       <h2 className="truncate font-bold text-ink">{r.title}</h2>
-                      <p className="text-sm text-slate-500"><strong className="text-ink">{rupiah(r.amount)}</strong> per bulan</p>
+                      <p className="text-sm text-slate-500"><strong className="text-base text-ink tabular-nums">{rupiah(r.amount)}</strong> tiap bulan</p>
                     </div>
                     <span className="flex gap-3">
                       <Button variant="link" onClick={() => setForm(r)}>Ubah</Button>
